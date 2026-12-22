@@ -3,7 +3,7 @@
 
    1. Tokens and themes     5. Hero
    2. Base                  6. Sections (projects, about, services, credentials)
-   3. Shared pieces         7. Modals, Snake
+   3. Shared pieces         7. Modals, game
    4. Navigation            8. Music player
 
    Rules: every colour comes from a theme token, every box uses the notched
@@ -189,7 +189,7 @@ input[type='range'],
 
 /* Pixel art keeps hard edges; photos scale smoothly */
 .avatar-img,
-#snakeCanvas,
+#gameCanvas,
 .music-viz { image-rendering: pixelated; }
 
 /* --- 3. Shared pieces ---------------------------------------------------- */
@@ -512,7 +512,7 @@ input[type='range'],
 .reveal { opacity: 0; translate: 0 20px; }
 .reveal.in { opacity: 1; translate: 0 0; transition: opacity 0.35s steps(5), translate 0.35s steps(5); transition-delay: calc(var(--i, 0) * 70ms); }
 
-/* --- 7. Modals, Snake ---------------------------------------------------- */
+/* --- 7. Modals, game ---------------------------------------------------- */
 .retro-modal { position: fixed; inset: 0; z-index: 10000; display: none; place-items: center; padding: var(--s4); }
 .retro-modal.open { display: grid; }
 .modal-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.72); }
@@ -544,18 +544,64 @@ input[type='range'],
 .copy-btn { min-height: 36px; padding: 0 var(--s3); font: 500 1rem / 1 var(--font-display); color: var(--accent-text); background: var(--surface-2); }
 .copy-btn:hover { background: var(--accent); color: var(--on-accent); }
 
-.arcade-window { max-width: 420px; }
-.arcade-body { gap: var(--s4); padding: var(--s4) var(--s5) var(--s5); }
-.snake-scoreboard { display: flex; justify-content: space-between; align-items: center; }
+/* Samurai game: 640px wide is exactly twice the canvas */
+.arcade-window { max-width: 688px; }
+.arcade-body { grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s4) var(--s5) var(--s5); }
+.game-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s1) var(--s4); }
 .score-box { display: flex; align-items: baseline; gap: var(--s2); font-family: var(--font-display); color: var(--text-3); }
-.score-val { font-size: 1.5rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.score-val { font-size: 1.5rem; color: var(--text); }
 
-.canvas-wrapper { position: relative; aspect-ratio: 1; background: #0d1117; touch-action: none; user-select: none; -webkit-user-select: none; }
-#snakeCanvas { width: 100%; height: 100%; }
-.game-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.72); }
+.game-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #16324a; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+#gameCanvas { display: block; width: 100%; height: 100%; }
+.game-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(10 6 14 / 0.74); }
 .game-overlay.hidden { opacity: 0; pointer-events: none; transition: opacity 0.2s steps(4); }
-.overlay-card { display: grid; justify-items: center; gap: var(--s3); padding: var(--s4); text-align: center; color: #c9c5b6; }
-.overlay-title { font: 600 2rem / 1.1 var(--font-display); color: #fff; }
+.overlay-card { display: grid; justify-items: center; gap: var(--s3); padding: var(--s4); text-align: center; color: #d6d1c4; }
+.overlay-title { font: 400 clamp(1.6rem, 6vw, 2.5rem) / 1.1 var(--font-display); color: #fff; }
+
+.game-banner { position: absolute; inset: 24% 0 auto; display: grid; justify-items: center; gap: var(--s1); padding: var(--s3); text-align: center; color: #fff; background: rgb(10 6 14 / 0.7); opacity: 0; pointer-events: none; }
+.game-banner strong { font: 400 clamp(1.3rem, 5vw, 2rem) / 1.1 var(--font-display); }
+.game-banner span { font-size: var(--t-small); color: #ffd257; }
+.game-banner.show { animation: banner 2.4s steps(24); }
+@keyframes banner { 0% { opacity: 0; translate: -30px 0; } 10%, 85% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 30px 0; } }
+
+.game-keys { font-size: var(--t-small); color: var(--text-3); text-align: center; }
+.game-keys kbd { display: inline-block; min-width: 24px; padding: 2px 6px; font: 400 1rem / 1.2 var(--font-display); color: var(--text); background: var(--surface-2); }
+.game-keys kbd:not(:first-child) { margin-left: var(--s1); }
+
+.game-pad { display: none; grid-template-columns: repeat(2, 1fr) 0.3fr repeat(3, 1fr); gap: var(--s2); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.game-pad span { display: grid; place-items: center; height: 68px; font: 400 1.0625rem / 1 var(--font-display); color: var(--text); background: var(--surface-2); }
+.game-pad span:nth-child(3) { grid-column: 4; }
+.game-pad svg { pointer-events: none; }
+.game-pad .down { background: var(--accent); color: var(--on-accent); }
+
+@media (pointer: coarse) {
+  .game-pad { display: grid; }
+  .game-keys { display: none; }
+}
+
+@media (max-width: 600px) {
+  .arcade-body { gap: var(--s3); padding: var(--s3); }
+  .score-box { flex-direction: column; gap: 0; }
+  .game-bar { flex-wrap: nowrap; gap: var(--s2); }
+  .game-bar .btn { padding-inline: var(--s2); }
+  .score-val { font-size: 1.25rem; }
+  .game-pad span { font-size: 1rem; }
+}
+
+/* Phones held sideways: the fight fills the screen, thumbs rest on top of it */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #gameModal { padding: 0; }
+  .arcade-window { max-width: none; max-height: none; height: 100dvh; background: #0d0a14; box-shadow: none; }
+  .arcade-window .modal-header { position: absolute; z-index: 3; top: 0; right: 0; padding: 0; background: none; }
+  .arcade-window .modal-title-group, .arcade-body .btn-small { display: none; }
+  .arcade-window .modal-close-btn { color: #fff; background: rgb(10 6 14 / 0.6); }
+  .arcade-body { height: 100%; padding: 0; place-items: center; }
+  .game-bar { position: absolute; z-index: 2; top: 6px; left: 50%; translate: -50% 0; flex-wrap: nowrap; }
+  .game-bar .score-box, .game-bar .score-val { font-size: 1rem; color: #fff; }
+  .game-stage { height: 100dvh; max-width: 100vw; }
+  .game-pad { position: absolute; z-index: 2; inset: auto 12px 12px; grid-template-columns: 72px 72px 1fr 72px 72px 72px; pointer-events: none; }
+  .game-pad span { height: 60px; color: #fff; background: rgb(10 6 14 / 0.5); pointer-events: auto; }
+}
 
 /* --- 8. Music player ----------------------------------------------------- */
 .music { position: fixed; z-index: 1000; right: 0; top: 50%; }
@@ -699,8 +745,14 @@ input[type='range'],
   .modal-body { padding: 20px; }
 }
 
-@media (max-width: 370px) {
+@media (max-width: 420px) {
   .nav-link { font-size: 0.8125rem; }
+}
+
+@media (max-width: 370px) {
+  .nav-link { font-size: 0.75rem; }
+  .arcade-body .score-val { font-size: 1rem; }
+  .game-pad { gap: var(--s1); }
   .stack { gap: var(--s1); }
   .lang { padding-inline: 0; font-size: 0.875rem; }
 }

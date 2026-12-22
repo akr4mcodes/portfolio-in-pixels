@@ -1,6 +1,7 @@
 /**
  * Mohamed Akram — Retro Pixel-Art Portfolio Logic
- * Sound effects, pixel background, themes, modals, Snake and the music player
+ * Sound effects, pixel background, themes, modals and the music player.
+ * The samurai game lives in samurai.js
  */
 
 // --- 8-Bit Web Audio Sound Effects Synthesizer ---
@@ -77,20 +78,48 @@ class RetroAudio {
     setTimeout(() => this.playTone(1318.51, 'square', 0.2, 0.06), 80);
   }
 
-  // Snake Eat food sound
-  eat() {
-    this.playTone(600, 'square', 0.05, 0.05);
-    setTimeout(() => this.playTone(900, 'square', 0.08, 0.06), 40);
+  // Slide from one pitch to another: whooshes, hits and roars
+  sweep(from, to, type, duration, gainVal) {
+    if (!this.enabled) return;
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, now);
+      osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start();
+      osc.stop(now + duration);
+    } catch (e) {
+      console.warn('Audio play error:', e);
+    }
   }
 
-  // Snake Game Over sound
+  // Samurai game
+  slash() { this.sweep(1500, 260, 'triangle', 0.09, 0.06); }
+  hit() { this.sweep(420, 110, 'square', 0.08, 0.05); }
+  kill() { this.sweep(620, 60, 'sawtooth', 0.22, 0.05); }
+  hurt() { this.sweep(300, 90, 'sawtooth', 0.2, 0.06); }
+  jump() { this.sweep(220, 520, 'square', 0.1, 0.025); }
+  dash() { this.sweep(180, 900, 'triangle', 0.12, 0.05); }
+  slam() { this.sweep(120, 30, 'square', 0.28, 0.08); }
+  fire() { this.sweep(700, 180, 'sawtooth', 0.16, 0.03); }
+  roar() { this.sweep(170, 45, 'sawtooth', 0.8, 0.08); }
+
+  // Samurai falls
   die() {
     this.playTone(280, 'sawtooth', 0.12, 0.06);
     setTimeout(() => this.playTone(210, 'sawtooth', 0.15, 0.06), 100);
     setTimeout(() => this.playTone(140, 'sawtooth', 0.25, 0.06), 220);
   }
 
-  // Bonus coffee sound
+  // Healing, level cleared, victory
   bonus() {
     this.playTone(523.25, 'triangle', 0.06, 0.06);
     setTimeout(() => this.playTone(659.25, 'triangle', 0.06, 0.06), 50);
@@ -331,9 +360,9 @@ soundToggle.addEventListener('click', () => {
   sfx.click();
 });
 
-// --- Modals Controller (Contact & Snake Game) ---
+// --- Modals Controller (Contact & Samurai game) ---
 const contactModal = document.getElementById('contactModal');
-const snakeModal = document.getElementById('snakeModal');
+const gameModal = document.getElementById('gameModal');
 const navLinks = [...document.querySelectorAll('.nav-link')];
 let modalOpener = null;
 
@@ -344,7 +373,7 @@ function openModal(modal) {
   sfx.open();
   document.body.style.overflow = 'hidden';
   modal.querySelector('.modal-close-btn')?.focus({ preventScroll: true });
-  if (modal === snakeModal && snakeGame && !snakeGame.running) snakeGame.drawInitial();
+  if (modal === gameModal) samuraiGame.open();
 }
 
 function closeModal(modal) {
@@ -352,19 +381,19 @@ function closeModal(modal) {
   modal.classList.remove('open');
   sfx.close();
   document.body.style.overflow = '';
-  if (modal === snakeModal) snakeGame?.pause();
+  if (modal === gameModal) samuraiGame.pause();
   modalOpener?.focus({ preventScroll: true });
 }
 
 function closeAllModals() {
-  [contactModal, snakeModal].forEach(closeModal);
+  [contactModal, gameModal].forEach(closeModal);
 }
 
 // Openers
 [
   ['navContactBtn', contactModal],
   ['heroContactBtn', contactModal],
-  ['navSnakeBtn', snakeModal]
+  ['navGameBtn', gameModal]
 ].forEach(([id, modal]) => {
   document.getElementById(id)?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -381,9 +410,9 @@ document.getElementById('navHomeBtn').addEventListener('click', (e) => {
 // Close buttons and backdrops
 [
   ['closeContactBtn', contactModal],
-  ['closeSnakeBtn', snakeModal],
+  ['closeGameBtn', gameModal],
   ['contactBackdrop', contactModal],
-  ['snakeBackdrop', snakeModal]
+  ['gameBackdrop', gameModal]
 ].forEach(([id, modal]) => {
   document.getElementById(id)?.addEventListener('click', () => closeModal(modal));
 });
@@ -393,7 +422,7 @@ window.addEventListener('keydown', (e) => {
   // Keep Tab inside the open dialog
   const modal = document.querySelector('.retro-modal.open');
   if (e.key !== 'Tab' || !modal) return;
-  const stops = [...modal.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null);
+  const stops = [...modal.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null && el.tabIndex >= 0);
   const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
   if (document.activeElement === edge || !modal.contains(document.activeElement)) {
     e.preventDefault();
@@ -497,428 +526,6 @@ if (!reducedMotion.matches) {
     el.classList.add('reveal');
     revealer.observe(el);
   });
-}
-
-// ==========================================================================
-// 8-BIT RETRO SNAKE GAME ENGINE
-// ==========================================================================
-class SnakeGame {
-  constructor() {
-    this.canvas = document.getElementById('snakeCanvas');
-    if (!this.canvas) return;
-    this.ctx = this.canvas.getContext('2d');
-    
-    this.gridSize = 18; // 18x18 grid
-    this.cellSize = this.canvas.width / this.gridSize; // 20px per cell
-
-    this.scoreEl = document.getElementById('snakeScore');
-    this.highScoreEl = document.getElementById('snakeHighScore');
-    this.overlay = document.getElementById('snakeOverlay');
-    this.overlayTitle = document.getElementById('overlayTitle');
-    this.overlaySub = document.getElementById('overlaySub');
-    this.startBtn = document.getElementById('snakeStartBtn');
-    this.restartBtn = document.getElementById('snakeRestartBtn');
-
-    this.highScore = parseInt(localStorage.getItem('akram_snake_highscore') || '0', 10);
-    if (this.highScoreEl) this.highScoreEl.textContent = this.highScore;
-
-    this.snake = [];
-    this.dir = { x: 1, y: 0 };
-    this.nextDir = { x: 1, y: 0 };
-    this.food = { x: 5, y: 5 };
-    this.coffee = null; // Bonus coffee item
-    this.score = 0;
-    this.running = false;
-    this.paused = false;
-    this.gameLoopId = null;
-    this.speedMs = 120;
-    this.lastTick = 0;
-
-    this.bindEvents();
-    this.drawInitial();
-  }
-
-  bindEvents() {
-    this.startBtn?.addEventListener('click', () => {
-      sfx.click();
-      this.startOrResume();
-    });
-
-    this.restartBtn?.addEventListener('click', () => {
-      sfx.click();
-      this.start();
-    });
-
-    // Keyboard controller
-    window.addEventListener('keydown', (e) => {
-      if (!snakeModal || !snakeModal.classList.contains('open')) return;
-
-      switch (e.key) {
-        case 'ArrowUp':
-        case 'w':
-        case 'W':
-          if (this.dir.y === 0) this.nextDir = { x: 0, y: -1 };
-          e.preventDefault();
-          break;
-        case 'ArrowDown':
-        case 's':
-        case 'S':
-          if (this.dir.y === 0) this.nextDir = { x: 0, y: 1 };
-          e.preventDefault();
-          break;
-        case 'ArrowLeft':
-        case 'a':
-        case 'A':
-          if (this.dir.x === 0) this.nextDir = { x: -1, y: 0 };
-          e.preventDefault();
-          break;
-        case 'ArrowRight':
-        case 'd':
-        case 'D':
-          if (this.dir.x === 0) this.nextDir = { x: 1, y: 0 };
-          e.preventDefault();
-          break;
-        case ' ':
-          this.startOrResume();
-          e.preventDefault();
-          break;
-      }
-    });
-
-    // Phone Touch Swipe Controller
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchStartTime = 0;
-    const minSwipeDistance = 20; // Minimum pixel delta for responsive swipe turn
-
-    const canvasWrapper = document.getElementById('snakeCanvasWrapper') || this.canvas;
-
-    const handleTouchStart = (e) => {
-      if (!e.touches || e.touches.length === 0) return;
-      const touch = e.touches[0];
-      touchStartX = touch.clientX;
-      touchStartY = touch.clientY;
-      touchStartTime = Date.now();
-    };
-
-    const handleTouchMove = (e) => {
-      if (!e.touches || e.touches.length === 0) return;
-      if (e.cancelable) e.preventDefault(); // Stop mobile elastic scroll during snake movement
-
-      if (!this.running) return;
-
-      const touch = e.touches[0];
-      const dx = touch.clientX - touchStartX;
-      const dy = touch.clientY - touchStartY;
-      const absDx = Math.abs(dx);
-      const absDy = Math.abs(dy);
-
-      if (Math.max(absDx, absDy) >= minSwipeDistance) {
-        if (absDx > absDy) {
-          // Horizontal turn
-          if (dx > 0) {
-            if (this.dir.x === 0) {
-              this.nextDir = { x: 1, y: 0 };
-              sfx.hover();
-            }
-          } else {
-            if (this.dir.x === 0) {
-              this.nextDir = { x: -1, y: 0 };
-              sfx.hover();
-            }
-          }
-        } else {
-          // Vertical turn
-          if (dy > 0) {
-            if (this.dir.y === 0) {
-              this.nextDir = { x: 0, y: 1 };
-              sfx.hover();
-            }
-          } else {
-            if (this.dir.y === 0) {
-              this.nextDir = { x: 0, y: -1 };
-              sfx.hover();
-            }
-          }
-        }
-        // Advance touch anchor for continuous chaining of swipes without lifting finger
-        touchStartX = touch.clientX;
-        touchStartY = touch.clientY;
-      }
-    };
-
-    const handleTouchEnd = (e) => {
-      // Tap to start when game is not running
-      if (!this.running) {
-        const timeDiff = Date.now() - touchStartTime;
-        if (timeDiff < 300) {
-          this.startOrResume();
-        }
-        return;
-      }
-
-      if (e.changedTouches && e.changedTouches.length > 0) {
-        const touch = e.changedTouches[0];
-        const dx = touch.clientX - touchStartX;
-        const dy = touch.clientY - touchStartY;
-        const absDx = Math.abs(dx);
-        const absDy = Math.abs(dy);
-
-        if (Math.max(absDx, absDy) >= minSwipeDistance) {
-          if (absDx > absDy) {
-            if (dx > 0 && this.dir.x === 0) {
-              this.nextDir = { x: 1, y: 0 };
-              sfx.hover();
-            } else if (dx < 0 && this.dir.x === 0) {
-              this.nextDir = { x: -1, y: 0 };
-              sfx.hover();
-            }
-          } else {
-            if (dy > 0 && this.dir.y === 0) {
-              this.nextDir = { x: 0, y: 1 };
-              sfx.hover();
-            } else if (dy < 0 && this.dir.y === 0) {
-              this.nextDir = { x: 0, y: -1 };
-              sfx.hover();
-            }
-          }
-        }
-      }
-    };
-
-    canvasWrapper.addEventListener('touchstart', handleTouchStart, { passive: true });
-    canvasWrapper.addEventListener('touchmove', handleTouchMove, { passive: false });
-    canvasWrapper.addEventListener('touchend', handleTouchEnd, { passive: true });
-  }
-
-  start() {
-    this.snake = [
-      { x: 5, y: 9 },
-      { x: 4, y: 9 },
-      { x: 3, y: 9 }
-    ];
-    this.dir = { x: 1, y: 0 };
-    this.nextDir = { x: 1, y: 0 };
-    this.score = 0;
-    this.speedMs = 120;
-    this.coffee = null;
-    this.updateScore();
-    this.spawnFood();
-
-    this.run();
-  }
-
-  // Start button, Space and tap: continue a paused game, otherwise begin a new one
-  startOrResume() {
-    if (this.running) return;
-    if (this.paused) {
-      this.run();
-    } else {
-      this.start();
-    }
-  }
-
-  run() {
-    this.running = true;
-    this.paused = false;
-    this.overlay?.classList.add('hidden');
-
-    if (this.gameLoopId) cancelAnimationFrame(this.gameLoopId);
-    this.lastTick = performance.now();
-    this.loop = this.loop.bind(this);
-    this.gameLoopId = requestAnimationFrame(this.loop);
-  }
-
-  pause() {
-    if (!this.running) return;
-    this.running = false;
-    this.paused = true;
-    if (this.gameLoopId) cancelAnimationFrame(this.gameLoopId);
-    this.overlay?.classList.remove('hidden');
-    if (this.overlayTitle) this.overlayTitle.textContent = 'Game paused';
-    if (this.overlaySub) this.overlaySub.textContent = 'Your score is safe';
-    if (this.startBtn) this.startBtn.textContent = 'Resume';
-  }
-
-  gameOver() {
-    this.running = false;
-    if (this.gameLoopId) cancelAnimationFrame(this.gameLoopId);
-    sfx.die();
-
-    if (this.score > this.highScore) {
-      this.highScore = this.score;
-      localStorage.setItem('akram_snake_highscore', this.highScore.toString());
-      if (this.highScoreEl) this.highScoreEl.textContent = this.highScore;
-      showToast(`🏆 NEW HIGH SCORE: ${this.highScore}!`);
-    }
-
-    this.overlay?.classList.remove('hidden');
-    if (this.overlayTitle) this.overlayTitle.textContent = 'Game over';
-    if (this.overlaySub) this.overlaySub.textContent = `Final score: ${this.score}`;
-    if (this.startBtn) this.startBtn.textContent = 'Play again';
-  }
-
-  spawnFood() {
-    let valid = false;
-    while (!valid) {
-      this.food = {
-        x: Math.floor(Math.random() * this.gridSize),
-        y: Math.floor(Math.random() * this.gridSize)
-      };
-      valid = !this.snake.some(segment => segment.x === this.food.x && segment.y === this.food.y);
-    }
-
-    // 25% chance to spawn golden coffee bonus
-    if (Math.random() < 0.25 && !this.coffee) {
-      this.coffee = {
-        x: Math.floor(Math.random() * this.gridSize),
-        y: Math.floor(Math.random() * this.gridSize),
-        timer: 35 // disappear after 35 ticks
-      };
-    }
-  }
-
-  updateScore() {
-    if (this.scoreEl) this.scoreEl.textContent = this.score;
-  }
-
-  loop(timestamp) {
-    if (!this.running) return;
-
-    const delta = timestamp - this.lastTick;
-    if (delta >= this.speedMs) {
-      this.lastTick = timestamp;
-      this.update();
-    }
-
-    this.render();
-    if (this.running) {
-      this.gameLoopId = requestAnimationFrame(this.loop);
-    }
-  }
-
-  update() {
-    this.dir = { ...this.nextDir };
-    const head = {
-      x: this.snake[0].x + this.dir.x,
-      y: this.snake[0].y + this.dir.y
-    };
-
-    // Wall Collision
-    if (head.x < 0 || head.x >= this.gridSize || head.y < 0 || head.y >= this.gridSize) {
-      this.gameOver();
-      return;
-    }
-
-    // Self Collision
-    if (this.snake.some(segment => segment.x === head.x && segment.y === head.y)) {
-      this.gameOver();
-      return;
-    }
-
-    this.snake.unshift(head);
-
-    // Eat Normal Food
-    if (head.x === this.food.x && head.y === this.food.y) {
-      this.score += 10;
-      this.updateScore();
-      sfx.eat();
-      this.spawnFood();
-      // Increase speed gradually
-      if (this.speedMs > 70) this.speedMs -= 2;
-    } 
-    // Eat Coffee Bonus
-    else if (this.coffee && head.x === this.coffee.x && head.y === this.coffee.y) {
-      this.score += 30;
-      this.updateScore();
-      sfx.bonus();
-      this.coffee = null;
-      showToast('☕ Coffee Boost! +30 PTS');
-    } else {
-      this.snake.pop();
-    }
-
-    // Tick coffee bonus timer
-    if (this.coffee) {
-      this.coffee.timer--;
-      if (this.coffee.timer <= 0) {
-        this.coffee = null;
-      }
-    }
-  }
-
-  render() {
-    const ctx = this.ctx;
-    const size = this.cellSize;
-
-    // Clear Screen (Dark Retro Terminal Blue)
-    ctx.fillStyle = '#0d1117';
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-    // Subtle Grid pattern
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < this.gridSize; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * size, 0);
-      ctx.lineTo(i * size, this.canvas.height);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, i * size);
-      ctx.lineTo(this.canvas.width, i * size);
-      ctx.stroke();
-    }
-
-    // Render Food (Red Apple with pixel leaf)
-    ctx.fillStyle = '#ff4d4f';
-    ctx.fillRect(this.food.x * size + 2, this.food.y * size + 2, size - 4, size - 4);
-    // Leaf
-    ctx.fillStyle = '#52c41a';
-    ctx.fillRect(this.food.x * size + size / 2, this.food.y * size, 4, 3);
-
-    // Render Coffee Bonus
-    if (this.coffee) {
-      ctx.fillStyle = '#ffd43b';
-      ctx.fillRect(this.coffee.x * size + 2, this.coffee.y * size + 2, size - 4, size - 4);
-      // Steam
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(this.coffee.x * size + size / 2 - 2, this.coffee.y * size - 1, 4, 3);
-    }
-
-    // Render Snake
-    this.snake.forEach((segment, index) => {
-      if (index === 0) {
-        // Head (Bright Lime Green with Eyes)
-        ctx.fillStyle = '#73d13d';
-        ctx.fillRect(segment.x * size + 1, segment.y * size + 1, size - 2, size - 2);
-
-        // Eyes
-        ctx.fillStyle = '#000';
-        if (this.dir.x === 1) { // right
-          ctx.fillRect(segment.x * size + size - 6, segment.y * size + 4, 3, 3);
-          ctx.fillRect(segment.x * size + size - 6, segment.y * size + size - 7, 3, 3);
-        } else if (this.dir.x === -1) { // left
-          ctx.fillRect(segment.x * size + 3, segment.y * size + 4, 3, 3);
-          ctx.fillRect(segment.x * size + 3, segment.y * size + size - 7, 3, 3);
-        } else if (this.dir.y === -1) { // up
-          ctx.fillRect(segment.x * size + 4, segment.y * size + 3, 3, 3);
-          ctx.fillRect(segment.x * size + size - 7, segment.y * size + 3, 3, 3);
-        } else { // down
-          ctx.fillRect(segment.x * size + 4, segment.y * size + size - 6, 3, 3);
-          ctx.fillRect(segment.x * size + size - 7, segment.y * size + size - 6, 3, 3);
-        }
-      } else {
-        // Body (Emerald Green with Pixel Texture)
-        ctx.fillStyle = index % 2 === 0 ? '#52c41a' : '#389e0d';
-        ctx.fillRect(segment.x * size + 2, segment.y * size + 2, size - 4, size - 4);
-      }
-    });
-  }
-
-  drawInitial() {
-    this.render();
-  }
 }
 
 // ==========================================================================
@@ -1173,7 +780,7 @@ class MusicPlayer {
   }
 }
 
-const snakeGame = new SnakeGame();
+const samuraiGame = new SamuraiGame(gameModal);
 const musicPlayer = new MusicPlayer();
 
 // Say hello: one ripple from the avatar once the page is in
