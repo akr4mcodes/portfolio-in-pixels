@@ -71,6 +71,10 @@
 * **Ink**, **Paper**, **Handheld** (old LCD greens), **Annaba Night** (sea and streetlamp) and **Plum** (from the avatar).
 * Saves theme preference to `localStorage` for returning visits.
 
+### 📊 GitHub Contribution Table
+* Every day of 2026 in the theme's own colours, with totals, longest streak and best day. Hover or tap a day to read it.
+* Data is a snapshot: to update it, edit `days` and `updated` in [`contributions.js`](contributions.js).
+
 ### 📋 8. Fast Contact Modal
 * One-click copy-to-clipboard for email (`contactakramdev23@gmail.com`) and Instagram (`@akr4mx`).
 * Instant retro toast notification and coin chime on copy.
