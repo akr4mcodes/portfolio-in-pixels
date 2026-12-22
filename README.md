@@ -23,7 +23,9 @@
 
 ### 🕹️ 1. Retro 8-Bit Aesthetics & CRT Shaders
 * **CRT Scanline Overlay:** Instant toggleable nostalgic cathode-ray-tube scanline filter (`#crtOverlay`) replicating vintage CRT monitors.
-* **Pixel Typography:** Harmonious pairing of retro Google Fonts (*Press Start 2P*, *Pixelify Sans*, *VT323*, *Silkscreen*) and the local *Determination* 8-bit font.
+* **Typography:** The local *Determination* pixel font for headings and controls, *Hanken Grotesk* for reading text.
+* **Pixel Field Background:** Canvas grid that lights up along the cursor's path and sends out a ripple on click.
+* **Hand-Drawn Icon Set:** Every icon, including the eight language icons, is an inline SVG drawn on a 12px or 16px pixel grid.
 * **Custom Pixelated Cursors:** Retro pixel mouse pointer, click cursor, and hover states.
 
 ### 🔊 2. Procedural 8-Bit Web Audio SFX Synthesizer
@@ -36,8 +38,9 @@
   * **Arcade Sounds:** Dedicated eat, die, and bonus tones for games.
 * Includes a global mute/unmute SFX toggle in the navigation bar.
 
-### 🎵 3. Retro Flip Music Player (Floating Drawer Widget)
-* **Slide-Out Drawer:** Smoothly tucked into the screen edge with an animated pulsating audio indicator ring.
+### 🎵 3. Music Player
+* **Edge Tab / Bottom Bar:** A small tab in the page margin on wide screens, a bottom bar on tablets and phones, both with their own play button.
+* **Live Spectrum:** Pixel equalizer driven by the actual song on desktop.
 * **7 Curated Tracks:** Built-in playlist of lo-fi, synthwave, and chill tracks:
   1. *7AM (Slowed + Reverb)*
   2. *ISVVC - COOL WIT THE PIMP*
@@ -47,8 +50,8 @@
   6. *Sittin' Sideways*
   7. *Tek It*
 * **Full Pixel Controls:** Play, pause, track skipping, dynamic seek bar, shuffle, and single-track repeat.
-* **10-Segment 8-Bit Volume Meter:** Interactive stepped volume controller with real-time level readout and mute toggle.
-* **Playlist Swipe View:** Seamless switch between album cover mode and tracklist selection.
+* **Segmented Volume Meter:** With mute; the last track and volume are remembered.
+* **Playlist:** Always visible under the controls.
 
 ### 🐍 4. In-Browser 8-Bit Snake Arcade Game
 * Fully playable canvas-based retro game rendered inside a custom modal.
@@ -58,15 +61,14 @@
 
 ### 🖼️ 5. Full-Screen Pinterest Masonry Gallery ("Pics of Me")
 * Immersive photo and video showcase celebrating life, university, and surroundings in Annaba, Algeria.
-* Filter tags (`#All`, `#Annaba`, `#School`, `#Aesthetic`, `#AlgeriaAI`).
-* Smooth masonry grid with image lightbox cards and video player controls.
+* Smooth masonry grid with a video card that plays only while the gallery is open.
 
 ### 💻 6. Retro Terminal Mini-Widget & Tech Badges
-* Interactive Unix-styled terminal mini-widget simulating an active developer shell.
+* Interactive terminal mini-widget that types out a new command on each click.
 * Interactive tech badges for **Python**, **JavaScript**, **React**, **Node.js**, **PHP**, **MySQL**, **C**, and **C++** with custom retro notification toasts.
 
-### 🌗 7. Dark / Light Mode
-* High-contrast retro Dark Mode and Light Mode with custom pixel sun/moon icons.
+### 🌗 7. Five Themes
+* **Ink**, **Paper**, **Handheld** (old LCD greens), **Annaba Night** (sea and streetlamp) and **Plum** (from the avatar).
 * Saves theme preference to `localStorage` for returning visits.
 
 ### 📋 8. Fast Contact Modal
@@ -90,14 +92,14 @@
 
 ## 🚀 Featured Projects (Quick Links)
 
-The portfolio sidebar features direct links to selected works:
+The projects section features direct links to selected works:
 
 | Project | Category | Tech Stack | Links |
 | :--- | :--- | :--- | :--- |
 | **Management Innovation Club** | Web Platform | React.js, Tailwind CSS | [Demo](https://managementinnovationclub.vercel.app/) · [Repo](https://github.com/akr4mcodes/ManagementinnovationClub) |
 | **DragonTec** | E-commerce | React, Tailwind CSS | [Demo](https://dragontec.netlify.app/) · [Repo](https://github.com/akr4mcodes/dragontec) |
 | **Mobility Hub** | Full-Stack Security | FastAPI, React, Docker | [Repo](https://github.com/Sou1lah/hackathon---2026-30-04) |
-| **HomeBite** | Mobile App | Flutter, Dart, Firebase | [Repo](https://github.com/akr4mcodes/HomeBite) |
+| **HomeBite** | Mobile App | Flutter, Dart, Firebase | — |
 
 ---
 
@@ -116,15 +118,15 @@ The portfolio sidebar features direct links to selected works:
   └──────────────┘              └──────────────┘              └────────────────┘
          │                              │                              │
          ├─ Top Navigation              ├─ 8-bit Borders & Shadows     ├─ Web Audio API (SFX)
-         ├─ Profile & Bio Cards         ├─ CRT Scanline Filter         ├─ RetroFlipMusicPlayer
+         ├─ Profile & Bio Cards         ├─ CRT Scanline Filter         ├─ MusicPlayer
          ├─ Service Grid                ├─ CSS Grid & Masonry          ├─ Canvas Snake Engine
-         └─ Interactive Modals          └─ Dark / Light Themes         └─ Theme & LocalStorage
+         └─ Interactive Modals          └─ Five Token Themes           └─ Theme & LocalStorage
 ```
 
 * **Frontend:** Vanilla HTML5, CSS3, JavaScript (ES6+)
 * **Audio Engine:** HTML5 Web Audio API (`AudioContext`) + `<audio>` streaming element
 * **Canvas Engine:** HTML5 Canvas 2D Rendering API
-* **Fonts:** `Press Start 2P`, `Pixelify Sans`, `VT323`, `Silkscreen`, `Determination`
+* **Fonts:** `Determination`, `Hanken Grotesk`
 * **Zero Dependencies:** No npm runtime dependencies; ultra-lightweight and lightning fast
 * **Target Deployments:** Cloudflare Pages, Vercel, Netlify, or GitHub Pages
 
@@ -187,10 +189,13 @@ npx serve .
 
 * **Adding Tracks to Music Player:**
   1. Add your `.mp3` audio file to `music/` and cover image to `music/covers/`.
-  2. Open [`script.js`](script.js) and append a new entry to `const playlist = [...]` inside `RetroFlipMusicPlayer`.
+  2. Open [`script.js`](script.js) and append a new entry to `const PLAYLIST_TRACKS = [...]`.
 * **Adding or Updating Projects:**
-  1. Open [`index.html`](index.html) and locate the `<section class="card projects-sidebar-card">` section.
+  1. Open [`index.html`](index.html) and locate the `<section class="section" id="projects">` section.
   2. Add your project article following the existing structure.
+* **Adding a Theme:**
+  1. Copy a theme block at the top of [`style.css`](style.css) and change its colours.
+  2. Add its name to the theme menu and the head script in [`index.html`](index.html).
 * **Adjusting Sound Effects:**
   1. Open [`script.js`](script.js) and customize the frequencies, oscillator types (`square`, `triangle`, `sawtooth`, `sine`), or volumes in `RetroAudio`.
 
@@ -201,10 +206,12 @@ npx serve .
 * **Website:** [mohamedakram-portfolio.vercel.app](https://mohamedakram-portfolio.vercel.app)
 * **GitHub:** [@akr4mcodes](https://github.com/akr4mcodes)
 * **Email:** [contactakramdev23@gmail.com](mailto:contactakramdev23@gmail.com)
-* **Instagram:** [@akr4m.codes](https://instagram.com/akr4mx)
+* **Instagram:** [@akr4mx](https://instagram.com/akr4mx)
 
 ---
 
 ## 📄 License
 
 This project is open-source under the [MIT License](LICENSE). Feel free to explore, learn, and adapt the retro pixel mechanics!
+
+The license covers the code only, not the photos, music, album covers, certificates, or the *Determination* font (CC BY 3.0, see `determination/license.txt`).

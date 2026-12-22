@@ -1,6 +1,6 @@
 /**
  * Mohamed Akram — Retro Pixel-Art Portfolio Logic
- * Handles 8-bit Web Audio SFX, Modals, Theme Toggling, CRT Overlays, and Copy Actions
+ * Sound effects, pixel background, themes, modals, Snake and the music player
  */
 
 // --- 8-Bit Web Audio Sound Effects Synthesizer ---
@@ -103,255 +103,415 @@ const sfx = new RetroAudio();
 window.retroSfx = sfx;
 
 // --- Toast Notification ---
-function showToast(message) {
+let toastTimer = null;
+function showToast(message, withSound = true) {
   const toast = document.getElementById('toast');
   if (!toast) return;
   toast.textContent = message;
   toast.classList.add('show');
-  sfx.success();
-
-  setTimeout(() => {
-    toast.classList.remove('show');
-  }, 2500);
+  if (withSound) sfx.success();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-// --- Theme Management (Dark / Light) ---
-const themeToggle = document.getElementById('themeToggle');
 const htmlEl = document.documentElement;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// Load saved theme
-const savedTheme = localStorage.getItem('akram_theme') || 'dark';
-htmlEl.setAttribute('data-theme', savedTheme);
+// ==========================================================================
+// PIXEL FIELD: background cells that light up around the cursor
+// ==========================================================================
+class PixelField {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.waves = [];
+    this.last = null;
+    this.frame = null;
+    this.resize();
+    this.readTheme();
 
-function handleThemeToggle() {
-  sfx.click();
-  const currentTheme = htmlEl.getAttribute('data-theme');
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  htmlEl.setAttribute('data-theme', newTheme);
-  localStorage.setItem('akram_theme', newTheme);
-  showToast(`Switched to ${newTheme.toUpperCase()} theme!`);
+    window.addEventListener('resize', () => this.resize());
+    if (reducedMotion.matches) return;
+
+    window.addEventListener('pointermove', (e) => this.trail(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('pointerdown', (e) => this.wave(e.clientX, e.clientY), { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { this.last = null; });
+  }
+
+  resize() {
+    const cell = parseInt(getComputedStyle(htmlEl).getPropertyValue('--cell'), 10) || 26;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const { width, height } = this.canvas.getBoundingClientRect();
+    this.cell = cell;
+    this.cols = Math.ceil(width / cell);
+    this.rows = Math.ceil(height / cell);
+    this.energy = new Float32Array(this.cols * this.rows);
+    this.canvas.width = Math.round(width * ratio);
+    this.canvas.height = Math.round(height * ratio);
+    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  readTheme() {
+    this.color = getComputedStyle(htmlEl).getPropertyValue('--accent').trim();
+  }
+
+  heat(col, row, amount) {
+    if (col < 0 || row < 0 || col >= this.cols || row >= this.rows) return;
+    const i = row * this.cols + col;
+    if (amount > this.energy[i]) this.energy[i] = amount;
+  }
+
+  // Heat the cells along the path since the last event, so fast moves leave no gaps
+  trail(x, y) {
+    const from = this.last || { x, y };
+    this.last = { x, y };
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / this.cell));
+    const reach = 2.6;
+    for (let s = 1; s <= steps; s++) {
+      const cx = (from.x + (x - from.x) * s / steps) / this.cell;
+      const cy = (from.y + (y - from.y) * s / steps) / this.cell;
+      for (let row = Math.floor(cy - reach); row <= cy + reach; row++) {
+        for (let col = Math.floor(cx - reach); col <= cx + reach; col++) {
+          const d = Math.hypot(col + 0.5 - cx, row + 0.5 - cy);
+          if (d < reach) this.heat(col, row, (1 - d / reach) * (0.55 + Math.random() * 0.45));
+        }
+      }
+    }
+    this.wake();
+  }
+
+  wave(x, y) {
+    if (reducedMotion.matches) return;
+    this.waves.push({ x: x / this.cell, y: y / this.cell, r: 0 });
+    this.wake();
+  }
+
+  wake() {
+    if (!this.frame) {
+      this.time = performance.now();
+      this.frame = requestAnimationFrame((t) => this.tick(t));
+    }
+  }
+
+  tick(now) {
+    const dt = Math.min(50, Math.max(0, now - this.time));
+    this.time = now;
+    this.frame = null;
+
+    const maxRadius = 15;
+    this.waves = this.waves.filter((w) => {
+      w.r += dt * 0.024;
+      const fade = 1 - w.r / maxRadius;
+      if (fade <= 0) return false;
+      for (let row = Math.floor(w.y - w.r - 1); row <= w.y + w.r + 1; row++) {
+        for (let col = Math.floor(w.x - w.r - 1); col <= w.x + w.r + 1; col++) {
+          const off = Math.abs(Math.hypot(col + 0.5 - w.x, row + 0.5 - w.y) - w.r);
+          if (off < 0.8) this.heat(col, row, fade * 0.9);
+        }
+      }
+      return true;
+    });
+
+    const { ctx, cell, cols, energy } = this;
+    const decay = Math.exp(-dt / 330);
+    let active = this.waves.length > 0;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.fillStyle = this.color;
+    for (let i = 0; i < energy.length; i++) {
+      if (energy[i] < 0.03) { energy[i] = 0; continue; }
+      active = true;
+      const level = Math.ceil(energy[i] * 5) / 5; // stepped, like a limited palette
+      const size = Math.round(level * (cell - 4));
+      const inset = (cell - size) / 2;
+      ctx.globalAlpha = 0.08 + level * 0.3;
+      ctx.fillRect((i % cols) * cell + inset, Math.floor(i / cols) * cell + inset, size, size);
+      energy[i] *= decay;
+    }
+    ctx.globalAlpha = 1;
+    if (active) this.frame = requestAnimationFrame((t) => this.tick(t)); // sleeps when nothing glows
+  }
 }
 
-themeToggle?.addEventListener('click', handleThemeToggle);
+const pixelField = new PixelField(document.getElementById('pixelField'));
+
+// --- Themes ---
+const themeToggle = document.getElementById('themeToggle');
+const themeMenu = document.getElementById('themeMenu');
+const themeOptions = [...document.querySelectorAll('[data-theme-option]')];
+
+function applyTheme(name) {
+  htmlEl.dataset.theme = name;
+  localStorage.setItem('akram_theme', name);
+  themeOptions.forEach((o) => o.setAttribute('aria-checked', String(o.dataset.themeOption === name)));
+  pixelField.readTheme();
+}
+
+function switchTheme(name) {
+  if (name === htmlEl.dataset.theme) return;
+  const box = themeToggle.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  if (!document.startViewTransition || reducedMotion.matches) {
+    applyTheme(name);
+    return;
+  }
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(() => applyTheme(name)).ready.then(() => {
+    htmlEl.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 480, easing: 'steps(12)', pseudoElement: '::view-transition-new(root)' }
+    );
+  }).catch(() => {});
+}
+
+function setThemeMenu(open) {
+  themeMenu.hidden = !open;
+  themeToggle.setAttribute('aria-expanded', String(open));
+  if (open) themeOptions.find((o) => o.getAttribute('aria-checked') === 'true')?.focus();
+}
+
+applyTheme(htmlEl.dataset.theme);
+themeToggle.addEventListener('click', () => {
+  sfx.click();
+  setThemeMenu(themeMenu.hidden);
+});
+themeOptions.forEach((option, i) => {
+  option.addEventListener('click', () => {
+    sfx.click();
+    setThemeMenu(false);
+    themeToggle.focus();
+    switchTheme(option.dataset.themeOption);
+  });
+  option.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    themeOptions[(i + step + themeOptions.length) % themeOptions.length].focus();
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!themeMenu.hidden && !e.target.closest('.theme-picker')) setThemeMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !themeMenu.hidden) {
+    setThemeMenu(false);
+    themeToggle.focus();
+  }
+});
 
 // --- CRT Scanlines Toggle ---
 const crtToggle = document.getElementById('crtToggle');
 const crtOverlay = document.getElementById('crtOverlay');
 
-const savedCrt = localStorage.getItem('akram_crt') !== 'disabled';
-if (!savedCrt && crtOverlay) {
-  crtOverlay.classList.add('disabled');
+function setCrt(on) {
+  crtOverlay.classList.toggle('disabled', !on);
+  crtToggle.setAttribute('aria-pressed', String(on));
 }
 
-if (crtToggle) {
-  crtToggle.addEventListener('click', () => {
-    sfx.click();
-    if (crtOverlay) {
-      crtOverlay.classList.toggle('disabled');
-      const isDisabled = crtOverlay.classList.contains('disabled');
-      localStorage.setItem('akram_crt', isDisabled ? 'disabled' : 'enabled');
-      showToast(`CRT Filter: ${isDisabled ? 'OFF' : 'ON'}`);
-    }
-  });
-}
+setCrt(localStorage.getItem('akram_crt') !== 'disabled');
+crtToggle.addEventListener('click', () => {
+  sfx.click();
+  const on = crtOverlay.classList.contains('disabled');
+  setCrt(on);
+  localStorage.setItem('akram_crt', on ? 'enabled' : 'disabled');
+});
 
 // --- Sound FX Toggle ---
 const soundToggle = document.getElementById('soundToggle');
-if (soundToggle) {
-  soundToggle.addEventListener('click', () => {
-    sfx.enabled = !sfx.enabled;
-    soundToggle.style.opacity = sfx.enabled ? '1' : '0.5';
-    if (sfx.enabled) {
-      sfx.click();
-      showToast('8-Bit SFX Enabled 🔊');
-    } else {
-      showToast('8-Bit SFX Muted 🔇');
-    }
-  });
+
+function setSfx(on) {
+  sfx.enabled = on;
+  soundToggle.setAttribute('aria-pressed', String(on));
 }
+
+setSfx(localStorage.getItem('akram_sfx') !== 'off');
+soundToggle.addEventListener('click', () => {
+  setSfx(!sfx.enabled);
+  localStorage.setItem('akram_sfx', sfx.enabled ? 'on' : 'off');
+  sfx.click();
+});
 
 // --- Modals Controller (Gallery, Contact & Snake Game) ---
 const galleryModal = document.getElementById('galleryModal');
 const contactModal = document.getElementById('contactModal');
 const snakeModal = document.getElementById('snakeModal');
-
-const navHomeBtn = document.getElementById('navHomeBtn');
-const navGalleryBtn = document.getElementById('navGalleryBtn');
-const navContactBtn = document.getElementById('navContactBtn');
-const navSnakeBtn = document.getElementById('navSnakeBtn');
-const sidebarTagLink = document.getElementById('sidebarTagLink');
-
-const closeGalleryBtn = document.getElementById('closeGalleryBtn');
-const closeContactBtn = document.getElementById('closeContactBtn');
-const closeSnakeBtn = document.getElementById('closeSnakeBtn');
-
-const contactBackdrop = document.getElementById('contactBackdrop');
-const snakeBackdrop = document.getElementById('snakeBackdrop');
+const navLinks = [...document.querySelectorAll('.nav-link')];
+let modalOpener = null;
 
 function openModal(modal) {
-  if (!modal) return;
+  closeAllModals();
+  modalOpener = document.activeElement;
   modal.classList.add('open');
   sfx.open();
   document.body.style.overflow = 'hidden';
-  if (modal === galleryModal) {
-    startGalleryVideos();
-  }
+  modal.querySelector('.modal-close-btn, .gallery-back-btn')?.focus({ preventScroll: true });
+  if (modal === galleryModal) startGalleryVideos();
+  if (modal === snakeModal && snakeGame && !snakeGame.running) snakeGame.drawInitial();
 }
 
 function closeModal(modal) {
-  if (!modal) return;
+  if (!modal || !modal.classList.contains('open')) return;
   modal.classList.remove('open');
   sfx.close();
   document.body.style.overflow = '';
-  if (modal === snakeModal && snakeGame) {
-    snakeGame.pause();
-  }
+  if (modal === snakeModal) snakeGame?.pause();
+  if (modal === galleryModal) stopGalleryVideos();
+  modalOpener?.focus({ preventScroll: true });
 }
 
 function closeAllModals() {
-  closeModal(galleryModal);
-  closeModal(contactModal);
-  closeModal(snakeModal);
+  [galleryModal, contactModal, snakeModal].forEach(closeModal);
 }
 
-// Navigation click events
-if (navHomeBtn) {
-  navHomeBtn.addEventListener('click', (e) => {
+// Openers
+[
+  ['navGalleryBtn', galleryModal],
+  ['navContactBtn', contactModal],
+  ['heroContactBtn', contactModal],
+  ['navSnakeBtn', snakeModal]
+].forEach(([id, modal]) => {
+  document.getElementById(id)?.addEventListener('click', (e) => {
     e.preventDefault();
-    sfx.click();
-    closeAllModals();
-    navHomeBtn.classList.add('active');
-    navGalleryBtn?.classList.remove('active');
-    navContactBtn?.classList.remove('active');
-    navSnakeBtn?.classList.remove('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    openModal(modal);
   });
-}
-
-if (navGalleryBtn) {
-  navGalleryBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    closeModal(contactModal);
-    closeModal(snakeModal);
-    openModal(galleryModal);
-  });
-}
-
-if (sidebarTagLink) {
-  sidebarTagLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    openModal(galleryModal);
-  });
-}
-
-if (navContactBtn) {
-  navContactBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    closeModal(galleryModal);
-    closeModal(snakeModal);
-    openModal(contactModal);
-  });
-}
-
-if (navSnakeBtn) {
-  navSnakeBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    closeModal(galleryModal);
-    closeModal(contactModal);
-    openModal(snakeModal);
-    if (snakeGame && !snakeGame.running) {
-      snakeGame.drawInitial();
-    }
-  });
-}
-
-// Close buttons
-closeGalleryBtn?.addEventListener('click', () => closeModal(galleryModal));
-closeContactBtn?.addEventListener('click', () => closeModal(contactModal));
-closeSnakeBtn?.addEventListener('click', () => closeModal(snakeModal));
-
-contactBackdrop?.addEventListener('click', () => closeModal(contactModal));
-snakeBackdrop?.addEventListener('click', () => closeModal(snakeModal));
-
-// Quick Launchpad Handlers
-const launchSnakeBtn = document.getElementById('launchSnakeBtn');
-const launchGalleryBtn = document.getElementById('launchGalleryBtn');
-const launchMusicBtn = document.getElementById('launchMusicBtn');
-
-launchSnakeBtn?.addEventListener('click', () => {
-  navSnakeBtn?.click();
 });
 
-launchGalleryBtn?.addEventListener('click', () => {
-  navGalleryBtn?.click();
+document.getElementById('navHomeBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  sfx.click();
+  window.scrollTo({ top: 0 });
 });
 
-launchMusicBtn?.addEventListener('click', () => {
-  const flipToggle = document.getElementById('flipMusicToggle');
-  flipToggle?.click();
+// Close buttons and backdrops
+[
+  ['closeGalleryBtn', galleryModal],
+  ['closeContactBtn', contactModal],
+  ['closeSnakeBtn', snakeModal],
+  ['contactBackdrop', contactModal],
+  ['snakeBackdrop', snakeModal]
+].forEach(([id, modal]) => {
+  document.getElementById(id)?.addEventListener('click', () => closeModal(modal));
 });
 
-// Ensure auto-playing gallery videos play smoothly
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllModals();
+  // Keep Tab inside the open dialog
+  const modal = document.querySelector('.retro-modal.open, .gallery-fullscreen-page.open');
+  if (e.key !== 'Tab' || !modal) return;
+  const stops = [...modal.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null);
+  const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+  if (document.activeElement === edge || !modal.contains(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+  }
+});
+
+// Highlight Home or Projects as the page scrolls
+const projectsSection = document.getElementById('projects');
+new IntersectionObserver(([entry]) => {
+  navLinks.forEach((l) => l.classList.remove('active'));
+  document.getElementById(entry.isIntersecting ? 'navProjectsBtn' : 'navHomeBtn').classList.add('active');
+}, { rootMargin: '-45% 0px -45% 0px' }).observe(projectsSection);
+
 function startGalleryVideos() {
-  const videos = document.querySelectorAll('.pin-video');
-  videos.forEach(v => {
+  document.querySelectorAll('.pin-video').forEach((v) => {
     v.muted = true;
     v.play().catch(() => {});
   });
 }
 
-// Keyboard ESC to close
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeAllModals();
-  }
-});
+function stopGalleryVideos() {
+  document.querySelectorAll('.pin-video').forEach((v) => v.pause());
+}
 
 // --- Copy to Clipboard Buttons ---
-document.querySelectorAll('.copy-btn').forEach(btn => {
+document.querySelectorAll('.copy-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const textToCopy = btn.getAttribute('data-copy');
-    if (textToCopy) {
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        showToast(`Copied "${textToCopy}"!`);
-      }).catch(() => {
-        showToast('Copied to clipboard!');
-      });
+    navigator.clipboard.writeText(btn.dataset.copy)
+      .then(() => showToast(`Copied ${btn.dataset.copy}`))
+      .catch(() => showToast('Could not copy. Select the text instead.', false));
+  });
+});
+
+// --- Hover ticks ---
+document.querySelectorAll('.lang, .nav-link, .icon-btn, .project, .copy-btn, .btn').forEach((item) => {
+  item.addEventListener('mouseenter', () => sfx.hover());
+});
+
+// --- Language icons: say what each one is used for ---
+document.querySelectorAll('.lang').forEach((btn) => {
+  btn.addEventListener('click', () => showToast(`${btn.dataset.tech}: ${btn.dataset.use}`));
+});
+
+// --- Hero name: split into letters that arrive one by one ---
+let letterIndex = 0;
+document.querySelectorAll('.hero h1 > span').forEach((word) => {
+  word.innerHTML = [...word.textContent]
+    .map((ch) => `<span class="ch" style="--i:${letterIndex++}">${ch}</span>`).join('');
+});
+
+// --- Terminal: types a command, then prints the result ---
+const terminal = document.getElementById('terminal');
+const termCommand = document.getElementById('termCommand');
+const termResult = document.getElementById('termResult');
+const TERMINAL_LINES = [
+  ['python -c "print(\'Hello, World!\')"', '> im Ready :) .'],
+  ['brew coffee', '> Coffee Level: 100% ☕'],
+  ['./load_weights', '> Loading ML weights... [OK]'],
+  ['status --active', '> AI + Economics Ready.'],
+  ['whoami', '> Algeria AI Dev: Mohamed Akram']
+];
+let terminalLine = 0;
+let typingTimer = null;
+
+function runTerminal([command, result]) {
+  clearTimeout(typingTimer);
+  if (reducedMotion.matches) {
+    termCommand.textContent = command;
+    termResult.textContent = result;
+    return;
+  }
+  let typed = 0;
+  termResult.textContent = '';
+  termCommand.textContent = '';
+  termCommand.classList.add('typing');
+  const type = () => {
+    termCommand.textContent = command.slice(0, ++typed);
+    if (typed < command.length) {
+      typingTimer = setTimeout(type, 28 + Math.random() * 45);
+    } else {
+      typingTimer = setTimeout(() => {
+        termCommand.classList.remove('typing');
+        termResult.textContent = result;
+      }, 320);
     }
-  });
-});
+  };
+  typingTimer = setTimeout(type, 250);
+}
 
-// --- Hover SFX for Badges & Interactive items ---
-document.querySelectorAll('.pixel-badge, .nav-link, .icon-btn, .sidebar-project-item, .sidebar-tag, .copy-btn, .dpad-btn').forEach(item => {
-  item.addEventListener('mouseenter', () => {
-    sfx.hover();
-  });
+terminal.addEventListener('click', () => {
+  sfx.click();
+  terminalLine = (terminalLine + 1) % TERMINAL_LINES.length;
+  runTerminal(TERMINAL_LINES[terminalLine]);
 });
+runTerminal(TERMINAL_LINES[0]);
 
-// --- Tech Badge Click Interactions ---
-document.querySelectorAll('.pixel-badge').forEach(badge => {
-  badge.addEventListener('click', () => {
-    sfx.click();
-    const techName = badge.getAttribute('data-tech');
-    showToast(`Skill selected: ${techName}`);
-  });
-});
+// --- Scroll reveal: only for items that start below the fold ---
+if (!reducedMotion.matches) {
+  const revealer = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e) => {
+      e.target.classList.add('in');
+      revealer.unobserve(e.target);
+      // Hand the element back to its own hover transitions
+      setTimeout(() => e.target.classList.remove('reveal', 'in'), 900);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
 
-// Mini terminal dynamic command output
-const termOutput = document.getElementById('termOutput');
-if (termOutput) {
-  termOutput.addEventListener('click', () => {
-    sfx.click();
-    const commands = [
-      '> AI + Economics Ready.',
-      '> Loading ML weights... [OK]',
-      '> Status: Analyzing data...',
-      '> Coffee Level: 100% ☕',
-      '> Model accuracy: 98.4%',
-      '> Algeria AI Dev: Mohamed Akram'
-    ];
-    const randomMsg = commands[Math.floor(Math.random() * commands.length)];
-    termOutput.innerHTML = `<span class="prompt">$</span> status --active<br><span class="term-green">${randomMsg}</span>`;
+  document.querySelectorAll('.section > h2, .project, .prose p, .service, .cred').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.style.setProperty('--i', [...el.parentElement.children].indexOf(el) % 3);
+    el.classList.add('reveal');
+    revealer.observe(el);
   });
 }
 
@@ -385,6 +545,7 @@ class SnakeGame {
     this.coffee = null; // Bonus coffee item
     this.score = 0;
     this.running = false;
+    this.paused = false;
     this.gameLoopId = null;
     this.speedMs = 120;
     this.lastTick = 0;
@@ -396,7 +557,7 @@ class SnakeGame {
   bindEvents() {
     this.startBtn?.addEventListener('click', () => {
       sfx.click();
-      this.start();
+      this.startOrResume();
     });
 
     this.restartBtn?.addEventListener('click', () => {
@@ -434,7 +595,7 @@ class SnakeGame {
           e.preventDefault();
           break;
         case ' ':
-          if (!this.running) this.start();
+          this.startOrResume();
           e.preventDefault();
           break;
       }
@@ -507,7 +668,7 @@ class SnakeGame {
       if (!this.running) {
         const timeDiff = Date.now() - touchStartTime;
         if (timeDiff < 300) {
-          this.start();
+          this.startOrResume();
         }
         return;
       }
@@ -560,7 +721,22 @@ class SnakeGame {
     this.updateScore();
     this.spawnFood();
 
+    this.run();
+  }
+
+  // Start button, Space and tap: continue a paused game, otherwise begin a new one
+  startOrResume() {
+    if (this.running) return;
+    if (this.paused) {
+      this.run();
+    } else {
+      this.start();
+    }
+  }
+
+  run() {
     this.running = true;
+    this.paused = false;
     this.overlay?.classList.add('hidden');
 
     if (this.gameLoopId) cancelAnimationFrame(this.gameLoopId);
@@ -570,12 +746,14 @@ class SnakeGame {
   }
 
   pause() {
+    if (!this.running) return;
     this.running = false;
+    this.paused = true;
     if (this.gameLoopId) cancelAnimationFrame(this.gameLoopId);
     this.overlay?.classList.remove('hidden');
-    if (this.overlayTitle) this.overlayTitle.textContent = 'GAME PAUSED';
-    if (this.overlaySub) this.overlaySub.textContent = 'Click to Resume';
-    if (this.startBtn) this.startBtn.textContent = '▶ RESUME';
+    if (this.overlayTitle) this.overlayTitle.textContent = 'Game paused';
+    if (this.overlaySub) this.overlaySub.textContent = 'Your score is safe';
+    if (this.startBtn) this.startBtn.textContent = 'Resume';
   }
 
   gameOver() {
@@ -591,9 +769,9 @@ class SnakeGame {
     }
 
     this.overlay?.classList.remove('hidden');
-    if (this.overlayTitle) this.overlayTitle.textContent = 'GAME OVER';
-    if (this.overlaySub) this.overlaySub.textContent = `Final Score: ${this.score}`;
-    if (this.startBtn) this.startBtn.textContent = '↺ PLAY AGAIN';
+    if (this.overlayTitle) this.overlayTitle.textContent = 'Game over';
+    if (this.overlaySub) this.overlaySub.textContent = `Final score: ${this.score}`;
+    if (this.startBtn) this.startBtn.textContent = 'Play again';
   }
 
   spawnFood() {
@@ -760,478 +938,262 @@ class SnakeGame {
 }
 
 // ==========================================================================
-// RETRO FLIP MUSIC PLAYER CONTROLLER
+// MUSIC PLAYER
 // ==========================================================================
 
 const PLAYLIST_TRACKS = [
-  { id: 1, title: '7AM (Slowed + Reverb)', artist: 'Lofi Aesthetic', file: 'music/7AM (Slowed + Reverb).mp3', cover: 'music/covers/7am.png' },
-  { id: 2, title: 'ISVVC - COOL WIT THE PIMP', artist: 'ISVVC', file: 'music/ISVVC - COOL WIT THE PIMP.mp3', cover: 'music/covers/isvvc.png' },
-  { id: 3, title: 'MOOD - I RUN WITH TROUBLE', artist: 'MOOD', file: 'music/MOOD - I RUN WITH TROUBLE.mp3', cover: 'music/covers/mood.png' },
-  { id: 4, title: 'Midnight Club', artist: 'Synthwave Night', file: 'music/Midnight Club.mp3', cover: 'music/covers/midnight.png' },
-  { id: 5, title: 'Palace (Slowed + Reverb)', artist: 'Chill Wave', file: 'music/Palace (Slowed + Reverb).mp3', cover: 'music/covers/palace.png' },
-  { id: 6, title: "Sittin' Sideways", artist: 'Phonk Classics', file: "music/Sittin' Sideways.mp3", cover: 'music/covers/sittin.png' },
-  { id: 7, title: 'Tek It', artist: 'Cafuné', file: 'music/Tek It.mp3', cover: 'music/covers/tekit.png' }
+  { id: 1, title: '7AM (Slowed + Reverb)', artist: 'Lofi Aesthetic', file: 'music/7AM (Slowed + Reverb).mp3', cover: 'music/covers/7am.jpg' },
+  { id: 2, title: 'ISVVC - COOL WIT THE PIMP', artist: 'ISVVC', file: 'music/ISVVC - COOL WIT THE PIMP.mp3', cover: 'music/covers/isvvc.jpg' },
+  { id: 3, title: 'MOOD - I RUN WITH TROUBLE', artist: 'MOOD', file: 'music/MOOD - I RUN WITH TROUBLE.mp3', cover: 'music/covers/mood.jpg' },
+  { id: 4, title: 'Midnight Club', artist: 'Synthwave Night', file: 'music/Midnight Club.mp3', cover: 'music/covers/midnight.jpg' },
+  { id: 5, title: 'Palace (Slowed + Reverb)', artist: 'Chill Wave', file: 'music/Palace (Slowed + Reverb).mp3', cover: 'music/covers/palace.jpg' },
+  { id: 6, title: "Sittin' Sideways", artist: 'Phonk Classics', file: "music/Sittin' Sideways.mp3", cover: 'music/covers/sittin.jpg' },
+  { id: 7, title: 'Tek It', artist: 'Cafuné', file: 'music/Tek It.mp3', cover: 'music/covers/tekit.jpg' }
 ];
 
-class RetroFlipMusicPlayer {
+class MusicPlayer {
   constructor() {
-    this.container = document.getElementById('flipMusicContainer');
-    this.toggleBtn = document.getElementById('flipMusicToggle');
-    this.drawer = document.getElementById('flipMusicDrawer');
-    this.closeBtn = document.getElementById('musicCloseBtn');
-    this.collapseBtn = document.getElementById('drawerCollapseBtn');
-    this.audio = document.getElementById('mainAudioPlayer');
+    const el = (id) => document.getElementById(id);
+    this.root = el('music');
+    this.audio = el('mainAudioPlayer');
+    this.toggle = el('musicToggle');
+    this.seek = el('musicSeek');
+    this.volume = el('musicVolume');
+    this.muteBtn = el('musicMuteBtn');
+    this.playBtns = [...this.root.querySelectorAll('[data-play]')];
+    this.index = 0;
+    this.shuffle = false;
+    this.seeking = false;
+    this.lastVolume = 80;
 
-    this.playBtn = document.getElementById('musicPlayBtn');
-    this.playIcon = document.getElementById('musicPlayIcon');
-    this.pauseIcon = document.getElementById('musicPauseIcon');
-    this.prevBtn = document.getElementById('musicPrevBtn');
-    this.nextBtn = document.getElementById('musicNextBtn');
+    this.buildPlaylist(el('playlistItems'));
 
-    this.shuffleBtn = document.getElementById('musicShuffleBtn');
-    this.loopBtn = document.getElementById('musicLoopBtn');
+    // Come back to the last track and volume
+    const savedTrack = parseInt(localStorage.getItem('akram_music_track'), 10);
+    this.load(PLAYLIST_TRACKS[savedTrack] ? savedTrack : 0, false);
+    const savedVolume = parseFloat(localStorage.getItem('retro_music_volume'));
+    this.setVolume(Number.isFinite(savedVolume) ? Math.round(savedVolume * 100) : 80);
 
-    this.statusText = document.getElementById('musicStatusText');
-    this.statusDot = document.getElementById('musicStatusDot');
-
-    this.titleEl = document.getElementById('nowPlayingTitle');
-    this.artistEl = document.getElementById('nowPlayingArtist');
-    this.openTabBtn = document.getElementById('musicOpenTabBtn');
-    this.backToPlayerBtn = document.getElementById('musicBackToPlayerBtn');
-
-    this.currentTimeEl = document.getElementById('musicCurrentTime');
-    this.totalDurationEl = document.getElementById('musicTotalDuration');
-
-    this.songCoverArt = document.getElementById('songCoverArt');
-
-    this.progressTrack = document.getElementById('musicProgressTrack');
-    this.progressFill = document.getElementById('musicProgressFill');
-    this.volTrack = document.getElementById('pixelVolTrack');
-    this.volBars = document.querySelectorAll('#pixelVolMeter .p-bar');
-    this.volLabel = document.getElementById('musicVolLabel');
-    this.muteBtn = document.getElementById('musicMuteBtn');
-    this.volIcon = document.getElementById('musicVolIcon');
-
-    this.playlistContainer = document.getElementById('playlistItems');
-
-    this.currentIndex = 0;
-    this.isPlaying = false;
-    this.isShuffle = false;
-    this.isLoop = false;
-    this.isMuted = false;
-    this.previousVolume = 0.8;
-    this.isOpen = false;
-
-    if (!this.container || !this.audio) return;
-
-    this.init();
-  }
-
-  init() {
-    this.renderPlaylist();
-    this.loadTrack(0, false);
-
-    // Initial Volume setup
-    const savedVol = localStorage.getItem('retro_music_volume');
-    const initVol = savedVol !== null ? parseFloat(savedVol) : 0.8;
-    this.setVolume(initVol);
-
-    // Toggle Drawer Open / Close
-    this.toggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.toggleDrawer();
+    this.toggle.addEventListener('click', () => this.setOpen(!this.isOpen));
+    el('musicCloseBtn').addEventListener('click', () => {
+      this.setOpen(false);
+      this.toggle.focus();
     });
-
-    if (this.collapseBtn) {
-      this.collapseBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.closeDrawer();
-      });
-    }
-
-    if (this.closeBtn) {
-      this.closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.closeDrawer();
-      });
-    }
-
-    // Swipe to Playlist View (left swipe) when clicking "Open Music Tab →"
-    if (this.openTabBtn) {
-      this.openTabBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        window.retroSfx?.open();
-        this.drawer.classList.add('show-playlist');
-      });
-    }
-
-    // Swipe back to Main Player View when clicking "← Back to Player"
-    if (this.backToPlayerBtn) {
-      this.backToPlayerBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        window.retroSfx?.close();
-        this.drawer.classList.remove('show-playlist');
-      });
-    }
-
-    // Close on outside click if clicked outside container
     document.addEventListener('click', (e) => {
-      if (this.isOpen && !this.container.contains(e.target)) {
-        this.closeDrawer();
-      }
+      if (this.isOpen && !e.composedPath().includes(this.root)) this.setOpen(false);
     });
 
-    // Audio Playback Controls
-    this.playBtn.addEventListener('click', () => {
-      window.retroSfx?.click();
-      this.togglePlay();
+    this.playBtns.forEach((b) => b.addEventListener('click', () => this.togglePlay()));
+    el('musicPrevBtn').addEventListener('click', () => this.previous());
+    el('musicNextBtn').addEventListener('click', () => this.step(1));
+    el('musicShuffleBtn').addEventListener('click', (e) => {
+      this.shuffle = !this.shuffle;
+      e.currentTarget.setAttribute('aria-pressed', String(this.shuffle));
+    });
+    el('musicLoopBtn').addEventListener('click', (e) => {
+      this.audio.loop = !this.audio.loop;
+      e.currentTarget.setAttribute('aria-pressed', String(this.audio.loop));
     });
 
-    this.prevBtn.addEventListener('click', () => {
-      window.retroSfx?.click();
-      this.prevTrack();
+    // Native sliders: work with mouse, touch and keyboard
+    this.seek.addEventListener('input', () => {
+      this.seeking = true;
+      this.showTime((this.seek.value / 1000) * (this.audio.duration || 0));
+    });
+    this.seek.addEventListener('change', () => {
+      if (this.audio.duration) this.audio.currentTime = (this.seek.value / 1000) * this.audio.duration;
+      this.seeking = false;
+    });
+    this.volume.addEventListener('input', () => this.setVolume(Number(this.volume.value)));
+    this.muteBtn.addEventListener('click', () => this.setVolume(this.audio.volume > 0 ? 0 : this.lastVolume));
+
+    this.audio.addEventListener('timeupdate', () => { if (!this.seeking) this.showTime(this.audio.currentTime); });
+    this.audio.addEventListener('loadedmetadata', () => this.showTime(this.audio.currentTime));
+    this.audio.addEventListener('ended', () => this.step(1));
+    this.audio.addEventListener('play', () => this.onState(true));
+    this.audio.addEventListener('pause', () => this.onState(false));
+    this.audio.addEventListener('error', () => {
+      if (this.wantsPlay) showToast('This track could not be loaded.', false);
+      this.wantsPlay = false;
+      this.onState(false);
     });
 
-    this.nextBtn.addEventListener('click', () => {
-      window.retroSfx?.click();
-      this.nextTrack();
-    });
-
-    // Shuffle & Loop toggles
-    this.shuffleBtn.addEventListener('click', () => {
-      window.retroSfx?.click();
-      this.isShuffle = !this.isShuffle;
-      this.shuffleBtn.classList.toggle('active', this.isShuffle);
-      this.showToast(this.isShuffle ? '🔀 Shuffle On' : '➡️ Sequential Order');
-    });
-
-    this.loopBtn.addEventListener('click', () => {
-      window.retroSfx?.click();
-      this.isLoop = !this.isLoop;
-      this.loopBtn.classList.toggle('active', this.isLoop);
-      this.audio.loop = this.isLoop;
-      this.showToast(this.isLoop ? '🔁 Repeat Track On' : '➡️ Repeat Off');
-    });
-
-    // Pixel Segmented Volume Bar Click & Drag
-    if (this.volBars) {
-      this.volBars.forEach((bar) => {
-        bar.addEventListener('click', (e) => {
-          e.stopPropagation();
-          window.retroSfx?.click();
-          const val = parseFloat(bar.getAttribute('data-val'));
-          this.setVolume(val);
-        });
-      });
-    }
-
-    if (this.volTrack) {
-      let isVolDragging = false;
-      const volHandler = (e) => {
-        const rect = this.volTrack.getBoundingClientRect();
-        const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
-        const percentage = Math.max(0, Math.min(1, clickX / rect.width));
-        const stepped = Math.round(percentage * 10) / 10;
-        this.setVolume(stepped);
-      };
-
-      this.volTrack.addEventListener('mousedown', (e) => {
-        isVolDragging = true;
-        volHandler(e);
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (isVolDragging) volHandler(e);
-      });
-
-      window.addEventListener('mouseup', () => {
-        isVolDragging = false;
-      });
-    }
-
-    this.muteBtn.addEventListener('click', () => {
-      window.retroSfx?.click();
-      this.toggleMute();
-    });
-
-    // Progress Bar Seeking
-    let isDragging = false;
-    const seekHandler = (e) => {
-      const rect = this.progressTrack.getBoundingClientRect();
-      const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
-      const percentage = clickX / rect.width;
-      if (this.audio.duration) {
-        this.audio.currentTime = percentage * this.audio.duration;
-        this.updateProgress();
-      }
-    };
-
-    this.progressTrack.addEventListener('click', (e) => {
-      seekHandler(e);
-    });
-
-    this.progressTrack.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      seekHandler(e);
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (isDragging) seekHandler(e);
-    });
-
-    window.addEventListener('mouseup', () => {
-      isDragging = false;
-    });
-
-    // Audio Element Event Listeners
-    this.audio.addEventListener('timeupdate', () => this.updateProgress());
-    this.audio.addEventListener('loadedmetadata', () => this.updateProgress());
-    this.audio.addEventListener('ended', () => this.onTrackEnded());
-    this.audio.addEventListener('play', () => this.onPlayStateChange(true));
-    this.audio.addEventListener('pause', () => this.onPlayStateChange(false));
-
-    // Keyboard shortcut (Press 'M' to toggle drawer)
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'm' || e.key === 'M') {
-        this.toggleDrawer();
-      } else if (e.key === ' ' && this.isOpen) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && this.isOpen) this.setOpen(false);
+      if (document.querySelector('.retro-modal.open, .gallery-fullscreen-page.open')) return;
+      if (e.key.toLowerCase() === 'm') this.setOpen(!this.isOpen);
+      if (e.key === ' ' && this.isOpen && !e.target.closest('button, a, input')) {
         e.preventDefault();
         this.togglePlay();
       }
     });
-  }
 
-  toggleDrawer() {
-    this.isOpen = !this.isOpen;
-    this.container.classList.toggle('is-open', this.isOpen);
-    this.toggleBtn.setAttribute('aria-expanded', this.isOpen.toString());
-    if (this.isOpen) {
-      window.retroSfx?.open();
-    } else {
-      window.retroSfx?.close();
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('previoustrack', () => this.previous());
+      navigator.mediaSession.setActionHandler('nexttrack', () => this.step(1));
     }
+
+    this.canvas = el('musicViz');
+    this.drawBars();
   }
 
-  closeDrawer() {
-    if (!this.isOpen) return;
-    this.isOpen = false;
-    this.container.classList.remove('is-open');
-    this.toggleBtn.setAttribute('aria-expanded', 'false');
-    this.drawer.classList.remove('show-playlist');
-    window.retroSfx?.close();
+  get isOpen() { return this.root.classList.contains('is-open'); }
+
+  setOpen(open) {
+    this.root.classList.toggle('is-open', open);
+    this.toggle.setAttribute('aria-expanded', String(open));
+    this.toggle.setAttribute('aria-label', open ? 'Close music player' : 'Open music player');
+    if (open) { sfx.open(); this.animate(); } else { sfx.close(); }
   }
 
-  renderPlaylist() {
-    this.playlistContainer.innerHTML = '';
-    PLAYLIST_TRACKS.forEach((track, index) => {
-      const item = document.createElement('div');
-      item.className = `track-item ${index === this.currentIndex ? 'active' : ''}`;
-      item.setAttribute('data-index', index);
-      item.setAttribute('role', 'listitem');
-      item.innerHTML = `
-        <img src="${track.cover}" alt="${track.title} cover" class="track-thumb-img">
-        <span class="track-num">0${track.id}</span>
-        <div class="track-info">
-          <div class="track-title">${track.title}</div>
-        </div>
-        <span class="track-status-icon">${index === this.currentIndex && this.isPlaying ? '▶' : '♫'}</span>
-      `;
-
-      item.addEventListener('mouseenter', () => window.retroSfx?.hover());
-      item.addEventListener('click', () => {
-        window.retroSfx?.click();
-        this.loadTrack(index, true);
-        // Swipes smoothly back to main view to see playing track
-        this.drawer.classList.remove('show-playlist');
-      });
-
-      this.playlistContainer.appendChild(item);
+  buildPlaylist(list) {
+    this.tracks = PLAYLIST_TRACKS.map((track, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button class="track" type="button"><img src="${track.cover}" alt="" width="32" height="32"><span></span><i class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i></button>`;
+      li.querySelector('span').textContent = track.title;
+      const btn = li.firstElementChild;
+      btn.addEventListener('click', () => (i === this.index ? this.togglePlay() : this.load(i, true)));
+      list.appendChild(li);
+      return btn;
     });
   }
 
-  loadTrack(index, autoPlay = true) {
-    if (index < 0) index = PLAYLIST_TRACKS.length - 1;
-    if (index >= PLAYLIST_TRACKS.length) index = 0;
-
-    this.currentIndex = index;
-    const track = PLAYLIST_TRACKS[this.currentIndex];
-
-    // Update Cover Art Image in Player Window
-    if (this.songCoverArt) {
-      this.songCoverArt.src = track.cover;
-      this.songCoverArt.alt = `${track.title} Album Cover`;
-    }
-
-    // Encode file path safely for browser URL loading
+  load(index, autoplay) {
+    this.index = (index + PLAYLIST_TRACKS.length) % PLAYLIST_TRACKS.length;
+    const track = PLAYLIST_TRACKS[this.index];
     this.audio.src = encodeURI(track.file);
-    this.titleEl.textContent = track.title;
-    this.artistEl.textContent = track.artist;
-
-    // Update active playlist item
-    const items = this.playlistContainer.querySelectorAll('.track-item');
-    items.forEach((item, idx) => {
-      const isActive = idx === this.currentIndex;
-      item.classList.toggle('active', isActive);
-      const icon = item.querySelector('.track-status-icon');
-      if (icon) {
-        icon.textContent = isActive && this.isPlaying ? '▶' : '♫';
-      }
-    });
-
-    if (autoPlay) {
-      this.play();
+    document.getElementById('musicCover').src = track.cover;
+    document.getElementById('musicDockCover').src = track.cover;
+    document.getElementById('musicTitle').textContent = track.title;
+    document.getElementById('musicDockTitle').textContent = track.title;
+    document.getElementById('musicArtist').textContent = track.artist;
+    this.tracks.forEach((t, i) => t.setAttribute('aria-current', String(i === this.index)));
+    this.showTime(0);
+    localStorage.setItem('akram_music_track', this.index);
+    if ('mediaSession' in navigator && window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title, artist: track.artist, artwork: [{ src: track.cover }]
+      });
     }
+    if (autoplay) this.play();
   }
 
   play() {
-    const playPromise = this.audio.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        this.onPlayStateChange(true);
-      }).catch(err => {
-        console.warn('Audio playback prevented:', err);
-      });
-    }
-  }
-
-  pause() {
-    this.audio.pause();
-    this.onPlayStateChange(false);
+    this.wantsPlay = true;
+    this.connectAnalyser();
+    this.audio.play().catch((err) => {
+      if (err.name !== 'AbortError') console.warn('Audio playback prevented:', err);
+    });
   }
 
   togglePlay() {
-    if (this.audio.paused) {
-      this.play();
-    } else {
-      this.pause();
-    }
+    if (this.audio.paused) this.play(); else this.audio.pause();
   }
 
-  prevTrack() {
-    if (this.isShuffle) {
-      this.loadTrack(this.getRandomIndex(), true);
-    } else {
-      this.loadTrack(this.currentIndex - 1, true);
-    }
+  step(direction) {
+    if (!this.shuffle) return this.load(this.index + direction, true);
+    const offset = 1 + Math.floor(Math.random() * (PLAYLIST_TRACKS.length - 1));
+    this.load(this.index + offset, true); // never repeats the current track
   }
 
-  nextTrack() {
-    if (this.isShuffle) {
-      this.loadTrack(this.getRandomIndex(), true);
-    } else {
-      this.loadTrack(this.currentIndex + 1, true);
-    }
+  // Like most players: restart the song first, go back only near its start
+  previous() {
+    if (this.audio.currentTime > 3) this.audio.currentTime = 0;
+    else this.step(-1);
   }
 
-  getRandomIndex() {
-    let nextIdx;
-    do {
-      nextIdx = Math.floor(Math.random() * PLAYLIST_TRACKS.length);
-    } while (nextIdx === this.currentIndex && PLAYLIST_TRACKS.length > 1);
-    return nextIdx;
+  onState(playing) {
+    this.root.classList.toggle('is-playing', playing);
+    this.playBtns.forEach((b) => b.setAttribute('aria-label', playing ? 'Pause' : 'Play'));
+    if (playing) this.animate();
   }
 
-  onTrackEnded() {
-    if (!this.isLoop) {
-      this.nextTrack();
-    }
+  showTime(seconds) {
+    const total = this.audio.duration || 0;
+    const part = total ? seconds / total : 0;
+    if (!this.seeking) this.seek.value = part * 1000;
+    this.seek.style.setProperty('--fill', `${part * 100}%`);
+    this.seek.setAttribute('aria-valuetext', `${this.format(seconds)} of ${this.format(total)}`);
+    document.getElementById('musicCurrentTime').textContent = this.format(seconds);
+    document.getElementById('musicTotalDuration').textContent = this.format(total);
   }
 
-  onPlayStateChange(playing) {
-    this.isPlaying = playing;
-    this.container.classList.toggle('is-playing', playing);
-
-    if (this.statusText) {
-      this.statusText.textContent = playing ? 'PLAYING' : 'PAUSED';
-    }
-
-    if (playing) {
-      this.playIcon.style.display = 'none';
-      this.pauseIcon.style.display = 'block';
-    } else {
-      this.playIcon.style.display = 'block';
-      this.pauseIcon.style.display = 'none';
-    }
-
-    // Update active playlist status icon
-    const activeItem = this.playlistContainer.querySelector(`.track-item[data-index="${this.currentIndex}"]`);
-    if (activeItem) {
-      const icon = activeItem.querySelector('.track-status-icon');
-      if (icon) icon.textContent = playing ? '▶' : '♫';
-    }
+  format(seconds) {
+    const s = Math.floor(seconds || 0);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  updateProgress() {
-    const current = this.audio.currentTime || 0;
-    const duration = this.audio.duration || 0;
-
-    this.currentTimeEl.textContent = this.formatTime(current);
-    this.totalDurationEl.textContent = this.formatTime(duration);
-
-    if (duration > 0) {
-      const percentage = (current / duration) * 100;
-      this.progressFill.style.width = `${percentage}%`;
-    } else {
-      this.progressFill.style.width = '0%';
-    }
+  setVolume(percent) {
+    const value = Math.max(0, Math.min(100, percent));
+    if (value > 0) this.lastVolume = value;
+    this.audio.volume = value / 100;
+    this.volume.value = value;
+    this.volume.style.setProperty('--fill', `${value}%`);
+    this.muteBtn.setAttribute('aria-pressed', String(value === 0));
+    localStorage.setItem('retro_music_volume', String(value / 100));
   }
 
-  formatTime(seconds) {
-    if (isNaN(seconds) || seconds < 0) return '0:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  // Real spectrum of the song. Desktop only: on phones, routing audio through
+  // Web Audio can stop it when the screen locks. Opened as a local file, the
+  // browser would silence it. Both keep the plain bars instead.
+  connectAnalyser() {
+    if (this.analyser) { this.audioCtx.resume(); return; }
+    if (!location.protocol.startsWith('http') || !matchMedia('(hover: hover)').matches) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    this.audioCtx = new Ctx();
+    this.analyser = this.audioCtx.createAnalyser();
+    this.analyser.fftSize = 256;
+    this.analyser.smoothingTimeConstant = 0.75;
+    this.audioCtx.createMediaElementSource(this.audio).connect(this.analyser);
+    this.analyser.connect(this.audioCtx.destination);
+    this.audioCtx.resume();
+    this.spectrum = new Uint8Array(this.analyser.frequencyBinCount);
   }
 
-  setVolume(val) {
-    val = Math.max(0, Math.min(1, val));
-    this.audio.volume = val;
-    this.volLabel.textContent = `${Math.round(val * 100)}%`;
-    this.isMuted = val === 0;
-
-    // Update pixel bars active status
-    if (this.volBars) {
-      this.volBars.forEach((bar) => {
-        const barVal = parseFloat(bar.getAttribute('data-val'));
-        bar.classList.toggle('active', barVal <= val + 0.05);
-      });
-    }
-
-    if (val > 0) {
-      this.previousVolume = val;
-    }
-
-    localStorage.setItem('retro_music_volume', val.toString());
+  animate() {
+    if (this.frame) return;
+    const tick = () => {
+      this.drawBars();
+      const run = this.isOpen && !this.audio.paused && !reducedMotion.matches;
+      this.frame = run ? requestAnimationFrame(tick) : null;
+    };
+    this.frame = requestAnimationFrame(tick);
   }
 
-  toggleMute() {
-    if (this.isMuted) {
-      this.setVolume(this.previousVolume || 0.8);
-    } else {
-      this.previousVolume = this.audio.volume || 0.8;
-      this.setVolume(0);
+  drawBars() {
+    const ctx = this.canvas.getContext('2d');
+    const { width, height } = this.canvas;
+    const css = getComputedStyle(htmlEl);
+    const bars = 24;
+    const rows = 7;
+    const w = width / bars;
+    const h = height / rows;
+    const playing = !this.audio.paused;
+    if (this.analyser && playing) this.analyser.getByteFrequencyData(this.spectrum);
+    ctx.clearRect(0, 0, width, height);
+    for (let b = 0; b < bars; b++) {
+      let level = 0;
+      if (playing && this.analyser) {
+        level = this.spectrum[Math.floor(Math.pow(b / bars, 1.6) * 90) + 1] / 255;
+      } else if (playing) {
+        level = 0.5 + 0.4 * Math.sin(performance.now() / 260 + b * 0.9);
+      }
+      const lit = Math.max(1, Math.round(level * rows));
+      for (let r = 0; r < rows; r++) {
+        ctx.fillStyle = css.getPropertyValue(r < lit && playing ? '--accent' : '--surface-2');
+        ctx.fillRect(Math.round(b * w), Math.round(height - (r + 1) * h), Math.floor(w) - 2, Math.floor(h) - 1);
+      }
     }
-  }
-
-
-  showToast(msg) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2000);
   }
 }
 
-let snakeGame = null;
-let flipMusicPlayer = null;
+const snakeGame = new SnakeGame();
+const musicPlayer = new MusicPlayer();
 
-window.addEventListener('DOMContentLoaded', () => {
-  snakeGame = new SnakeGame();
-  flipMusicPlayer = new RetroFlipMusicPlayer();
+// Say hello: one ripple from the avatar once the page is in
+window.addEventListener('load', () => {
+  const box = document.querySelector('.avatar-frame').getBoundingClientRect();
+  setTimeout(() => pixelField.wave(box.left + box.width / 2, box.top + box.height / 2), 500);
 });
-
-console.log('🎮 Mohamed Akram Portfolio Loaded Successfully. Snake Game & Retro Flip Music Ready.');
-
-

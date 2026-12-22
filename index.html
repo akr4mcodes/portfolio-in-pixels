@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="ink">
 
 <head>
   <meta charset="UTF-8">
@@ -7,510 +7,290 @@
   <title>Mohamed Akram — Dev Portfolio</title>
   <meta name="description"
     content="Mohamed Akram - Developer & Economics Student in Algeria. AI, Data Analysis, and Programming.">
-  <!-- Retro Pixel Google Fonts -->
+  <!-- Link previews when the site is shared -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mohamedakram-portfolio.vercel.app/">
+  <meta property="og:title" content="Mohamed Akram — Dev Portfolio">
+  <meta property="og:description"
+    content="Developer &amp; Economics Student in Algeria. AI, Data Analysis, and Programming.">
+  <meta property="og:image"
+    content="https://mohamedakram-portfolio.vercel.app/icons%20and%20images/avatar.jpg">
+  <meta property="og:image:alt" content="Pixel art avatar of Mohamed Akram">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&family=Silkscreen:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap"
     rel="stylesheet">
   <link rel="icon" type="image/jpeg" href="icons and images/avatar.jpg">
-  <link rel="stylesheet" href="style.css?v=2.5">
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <script>
+    // Apply the saved theme before first paint ("dark"/"light" are names from older versions)
+    try {
+      const saved = localStorage.getItem('akram_theme');
+      const theme = { dark: 'ink', light: 'paper' }[saved] || saved;
+      if (['ink', 'paper', 'handheld', 'annaba', 'plum'].includes(theme)) {
+        document.documentElement.dataset.theme = theme;
+      }
+    } catch (e) { /* storage unavailable: keep the default */ }
+  </script>
 </head>
 
 <body>
-  <!-- CRT Scanline overlay effect -->
-  <div class="crt-overlay" id="crtOverlay"></div>
+  <!-- Pixel icon sprite: every icon on the site is drawn on a 12px or 16px grid -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="i-python" viewBox="0 0 16 16"><path fill="#3f7fbf" d="M5 0h6v1h-6zM4 1h8v1h-8zM4 2h1v1h-1zM6 2h6v1h-6zM4 3h8v1h-8zM8 4h4v1h-4zM1 5h11v1h-11zM0 6h12v1h-12zM0 7h11v1h-11zM0 8h4v1h-4zM0 9h3v1h-3zM1 10h2v1h-2z"/><path fill="#ffffff" d="M5 2h1v1h-1zM10 13h1v1h-1z"/><path fill="#ffd040" d="M13 5h2v1h-2zM13 6h3v1h-3zM12 7h4v1h-4zM5 8h11v1h-11zM4 9h12v1h-12zM4 10h11v1h-11zM4 11h4v1h-4zM4 12h8v1h-8zM4 13h6v1h-6zM11 13h1v1h-1zM4 14h8v1h-8zM5 15h6v1h-6z"/></symbol>
+    <symbol id="i-javascript" viewBox="0 0 16 16"><path fill="#f7df1e" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h16v1h-16zM0 3h16v1h-16zM0 4h16v1h-16zM0 5h16v1h-16zM0 6h6v1h-6zM8 6h2v1h-2zM14 6h2v1h-2zM0 7h6v1h-6zM8 7h1v1h-1zM11 7h2v1h-2zM15 7h1v1h-1zM0 8h6v1h-6zM8 8h1v1h-1zM11 8h5v1h-5zM0 9h6v1h-6zM8 9h2v1h-2zM13 9h3v1h-3zM0 10h6v1h-6zM8 10h3v1h-3zM14 10h2v1h-2zM0 11h6v1h-6zM8 11h5v1h-5zM15 11h1v1h-1zM0 12h2v1h-2zM4 12h2v1h-2zM8 12h1v1h-1zM11 12h2v1h-2zM15 12h1v1h-1zM0 13h3v1h-3zM7 13h3v1h-3zM14 13h2v1h-2zM0 14h16v1h-16zM0 15h16v1h-16z"/><path fill="#26251e" d="M6 6h2v1h-2zM10 6h4v1h-4zM6 7h2v1h-2zM9 7h2v1h-2zM13 7h2v1h-2zM6 8h2v1h-2zM9 8h2v1h-2zM6 9h2v1h-2zM10 9h3v1h-3zM6 10h2v1h-2zM11 10h3v1h-3zM6 11h2v1h-2zM13 11h2v1h-2zM2 12h2v1h-2zM6 12h2v1h-2zM9 12h2v1h-2zM13 12h2v1h-2zM3 13h4v1h-4zM10 13h4v1h-4z"/></symbol>
+    <symbol id="i-react" viewBox="0 0 16 16"><path fill="#35c8f0" d="M3 1h2v1h-2zM11 1h2v1h-2zM2 2h1v1h-1zM5 2h2v1h-2zM9 2h2v1h-2zM13 2h1v1h-1zM2 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM1 6h14v1h-14zM0 7h1v1h-1zM4 7h1v1h-1zM6 7h4v1h-4zM11 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM15 8h1v1h-1zM1 9h14v1h-14zM3 10h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM2 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM2 13h1v1h-1zM5 13h2v1h-2zM9 13h2v1h-2zM13 13h1v1h-1zM3 14h2v1h-2zM11 14h2v1h-2z"/></symbol>
+    <symbol id="i-node" viewBox="0 0 16 16"><path fill="#5fa04e" d="M6 0h4v1h-4zM4 1h8v1h-8zM2 2h12v1h-12zM1 3h14v1h-14zM1 4h14v1h-14zM1 5h3v1h-3zM6 5h4v1h-4zM12 5h3v1h-3zM1 6h3v1h-3zM7 6h3v1h-3zM12 6h3v1h-3zM1 7h3v1h-3zM8 7h2v1h-2zM12 7h2v1h-2zM1 8h3v1h-3zM6 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM1 9h3v1h-3zM6 9h2v1h-2zM1 10h3v1h-3zM6 10h3v1h-3zM1 11h3v1h-3zM6 11h2v1h-2z"/><path fill="#ffffff" d="M4 5h2v1h-2zM10 5h2v1h-2zM4 6h3v1h-3zM10 6h2v1h-2zM4 7h4v1h-4zM10 7h2v1h-2zM4 8h2v1h-2zM7 8h2v1h-2zM10 8h2v1h-2zM4 9h2v1h-2zM8 9h4v1h-4zM4 10h2v1h-2zM9 10h3v1h-3zM4 11h2v1h-2zM10 11h2v1h-2z"/><path fill="#3f7a33" d="M14 7h1v1h-1zM13 8h2v1h-2zM12 9h3v1h-3zM12 10h3v1h-3zM8 11h2v1h-2zM12 11h3v1h-3zM1 12h14v1h-14zM2 13h12v1h-12zM4 14h8v1h-8zM6 15h4v1h-4z"/></symbol>
+    <symbol id="i-php" viewBox="0 0 16 16"><path fill="#8a93c9" d="M5 2h6v1h-6zM2 3h12v1h-12zM1 4h6v1h-6zM8 4h7v1h-7zM0 5h7v1h-7zM8 5h8v1h-8zM0 6h3v1h-3zM6 6h1v1h-1zM10 6h1v1h-1zM14 6h2v1h-2zM0 7h3v1h-3zM4 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h2v1h-2zM0 8h3v1h-3zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM0 9h3v1h-3zM6 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM1 10h2v1h-2zM4 10h7v1h-7z"/><path fill="#ffffff" d="M7 4h1v1h-1zM7 5h1v1h-1zM3 6h3v1h-3zM7 6h3v1h-3zM11 6h3v1h-3zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM3 9h3v1h-3zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h3v1h-3zM3 10h1v1h-1zM11 10h1v1h-1zM3 11h1v1h-1zM11 11h1v1h-1z"/><path fill="#6a73ab" d="M14 9h2v1h-2zM12 10h3v1h-3zM2 11h1v1h-1zM4 11h7v1h-7zM12 11h2v1h-2zM5 12h6v1h-6z"/></symbol>
+    <symbol id="i-mysql" viewBox="0 0 16 16"><path fill="#2f9dbf" d="M4 0h8v1h-8zM2 1h12v1h-12zM1 2h14v1h-14zM2 3h12v1h-12zM4 4h8v1h-8z"/><path fill="#1f7a99" d="M1 3h1v1h-1zM14 3h1v1h-1zM1 4h3v1h-3zM12 4h3v1h-3zM2 5h12v1h-12zM4 6h8v1h-8zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h3v1h-3zM12 8h3v1h-3zM2 9h12v1h-12zM4 10h8v1h-8zM1 11h1v1h-1zM14 11h1v1h-1zM1 12h3v1h-3zM12 12h3v1h-3zM1 13h14v1h-14zM2 14h12v1h-12zM4 15h8v1h-8z"/><path fill="#f29111" d="M1 5h1v1h-1zM14 5h1v1h-1zM1 6h3v1h-3zM12 6h3v1h-3zM2 7h12v1h-12zM4 8h8v1h-8zM1 9h1v1h-1zM14 9h1v1h-1zM1 10h3v1h-3zM12 10h3v1h-3zM2 11h12v1h-12zM4 12h8v1h-8z"/></symbol>
+    <symbol id="i-c" viewBox="0 0 16 16"><path fill="#5b9bd8" d="M6 0h4v1h-4zM4 1h8v1h-8zM2 2h12v1h-12zM1 3h14v1h-14zM1 4h4v1h-4zM11 4h4v1h-4zM1 5h3v1h-3zM12 5h3v1h-3zM1 6h2v1h-2zM6 6h4v1h-4zM12 6h3v1h-3zM1 7h2v1h-2zM6 7h8v1h-8zM1 8h2v1h-2zM6 8h6v1h-6zM1 9h2v1h-2zM6 9h4v1h-4zM1 10h3v1h-3zM1 11h4v1h-4z"/><path fill="#ffffff" d="M5 4h6v1h-6zM4 5h8v1h-8zM3 6h3v1h-3zM10 6h2v1h-2zM3 7h3v1h-3zM3 8h3v1h-3zM3 9h3v1h-3zM10 9h2v1h-2zM4 10h8v1h-8zM5 11h6v1h-6z"/><path fill="#2f6fb3" d="M14 7h1v1h-1zM12 8h3v1h-3zM12 9h3v1h-3zM12 10h3v1h-3zM11 11h4v1h-4zM1 12h14v1h-14zM2 13h12v1h-12zM4 14h8v1h-8zM6 15h4v1h-4z"/></symbol>
+    <symbol id="i-cpp" viewBox="0 0 16 16"><path fill="#2f6fb3" d="M6 0h4v1h-4zM4 1h8v1h-8zM2 2h12v1h-12zM1 3h14v1h-14zM1 4h2v1h-2zM7 4h8v1h-8zM1 5h1v1h-1zM7 5h8v1h-8zM1 6h1v1h-1zM4 6h4v1h-4zM9 6h3v1h-3zM13 6h2v1h-2zM1 7h1v1h-1zM4 7h3v1h-3zM10 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM4 8h4v1h-4zM9 8h3v1h-3zM13 8h1v1h-1zM1 9h1v1h-1zM4 9h8v1h-8zM1 10h1v1h-1zM7 10h4v1h-4zM1 11h2v1h-2zM7 11h3v1h-3z"/><path fill="#ffffff" d="M3 4h4v1h-4zM2 5h5v1h-5zM2 6h2v1h-2zM8 6h1v1h-1zM12 6h1v1h-1zM2 7h2v1h-2zM7 7h3v1h-3zM11 7h3v1h-3zM2 8h2v1h-2zM8 8h1v1h-1zM12 8h1v1h-1zM2 9h2v1h-2zM2 10h5v1h-5zM3 11h4v1h-4z"/><path fill="#1d4f8c" d="M14 8h1v1h-1zM12 9h3v1h-3zM11 10h4v1h-4zM10 11h5v1h-5zM1 12h14v1h-14zM2 13h12v1h-12zM4 14h8v1h-8zM6 15h4v1h-4z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 12 12"><path fill="currentColor" d="M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM2 3h8v1h-8zM1 4h10v1h-10zM0 5h12v1h-12zM2 6h8v1h-8zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 12 12"><path fill="currentColor" d="M3 2h2v1h-2zM7 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM1 4h2v1h-2zM9 4h2v1h-2zM0 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM10 6h2v1h-2zM1 7h2v1h-2zM9 7h2v1h-2zM2 8h2v1h-2zM8 8h2v1h-2zM3 9h2v1h-2zM7 9h2v1h-2z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 12 12"><path fill="currentColor" d="M4 1h4v1h-4zM3 2h6v1h-6zM0 3h12v1h-12zM0 4h4v1h-4zM8 4h4v1h-4zM0 5h3v1h-3zM5 5h2v1h-2zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM0 7h3v1h-3zM4 7h4v1h-4zM9 7h3v1h-3zM0 8h3v1h-3zM5 8h2v1h-2zM9 8h3v1h-3zM0 9h4v1h-4zM8 9h4v1h-4zM0 10h12v1h-12z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 12 12"><path fill="currentColor" d="M0 2h12v1h-12zM0 3h1v1h-1zM2 3h8v1h-8zM11 3h1v1h-1zM0 4h2v1h-2zM3 4h6v1h-6zM10 4h2v1h-2zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h4v1h-4zM8 6h4v1h-4zM0 7h12v1h-12zM0 8h12v1h-12zM0 9h12v1h-12z"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 12 12"><path fill="currentColor" d="M1 1h7v1h-7zM1 2h8v1h-8zM7 3h2v1h-2zM7 4h2v1h-2zM2 5h7v1h-7zM1 6h7v1h-7zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h7v1h-7zM9 9h2v1h-2zM2 10h6v1h-6zM9 10h2v1h-2z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 12 12"><path fill="currentColor" d="M4 1h2v1h-2zM9 1h1v1h-1zM3 2h3v1h-3zM10 2h1v1h-1zM0 3h6v1h-6zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h6v1h-6zM8 4h1v1h-1zM10 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h6v1h-6zM8 6h1v1h-1zM10 6h1v1h-1zM0 7h6v1h-6zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h6v1h-6zM7 8h1v1h-1zM10 8h1v1h-1zM3 9h3v1h-3zM10 9h1v1h-1zM4 10h2v1h-2zM9 10h1v1h-1z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 12 12"><path fill="currentColor" d="M4 1h2v1h-2zM3 2h3v1h-3zM0 3h6v1h-6zM7 3h1v1h-1zM11 3h1v1h-1zM0 4h6v1h-6zM8 4h1v1h-1zM10 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM0 6h6v1h-6zM9 6h1v1h-1zM0 7h6v1h-6zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h6v1h-6zM7 8h1v1h-1zM11 8h1v1h-1zM3 9h3v1h-3zM4 10h2v1h-2z"/></symbol>
+    <symbol id="i-crt" viewBox="0 0 12 12"><path fill="currentColor" d="M0 1h12v1h-12zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM2 3h8v1h-8zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h8v1h-8zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h12v1h-12zM5 8h2v1h-2zM3 9h6v1h-6z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 12 12"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM5 2h2v1h-2zM8 2h2v1h-2zM1 3h3v1h-3zM5 3h2v1h-2zM8 3h3v1h-3zM0 4h2v1h-2zM3 4h6v1h-6zM10 4h2v1h-2zM0 5h2v1h-2zM3 5h6v1h-6zM10 5h2v1h-2zM0 6h12v1h-12zM0 7h6v1h-6zM9 7h2v1h-2zM1 8h4v1h-4zM2 9h4v1h-4zM3 10h3v1h-3z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 12 12"><path fill="currentColor" d="M1 0h1v1h-1zM10 0h1v1h-1zM1 1h2v1h-2zM9 1h2v1h-2zM1 2h10v1h-10zM0 3h12v1h-12zM0 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM3 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM10 7h2v1h-2zM1 8h10v1h-10zM0 9h1v1h-1zM4 9h4v1h-4zM1 10h7v1h-7zM4 11h4v1h-4z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 12 12"><path fill="currentColor" d="M2 1h2v1h-2zM2 2h4v1h-4zM2 3h6v1h-6zM2 4h8v1h-8zM2 5h9v1h-9zM2 6h9v1h-9zM2 7h8v1h-8zM2 8h6v1h-6zM2 9h4v1h-4zM2 10h2v1h-2z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 12 12"><path fill="currentColor" d="M2 1h3v1h-3zM7 1h3v1h-3zM2 2h3v1h-3zM7 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h3v1h-3zM7 4h3v1h-3zM2 5h3v1h-3zM7 5h3v1h-3zM2 6h3v1h-3zM7 6h3v1h-3zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 12 12"><path fill="currentColor" d="M1 2h2v1h-2zM9 2h2v1h-2zM1 3h4v1h-4zM9 3h2v1h-2zM1 4h6v1h-6zM9 4h2v1h-2zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h6v1h-6zM9 7h2v1h-2zM1 8h4v1h-4zM9 8h2v1h-2zM1 9h2v1h-2zM9 9h2v1h-2z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 12 12"><path fill="currentColor" d="M9 1h1v1h-1zM0 2h3v1h-3zM7 2h4v1h-4zM2 3h2v1h-2zM6 3h2v1h-2zM9 3h1v1h-1zM3 4h4v1h-4zM4 5h2v1h-2zM4 6h2v1h-2zM3 7h4v1h-4zM2 8h2v1h-2zM6 8h2v1h-2zM9 8h1v1h-1zM0 9h3v1h-3zM7 9h4v1h-4zM9 10h1v1h-1z"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 12 12"><path fill="currentColor" d="M7 0h1v1h-1zM7 1h2v1h-2zM2 2h8v1h-8zM1 3h1v1h-1zM7 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h2v1h-2zM10 8h1v1h-1zM2 9h8v1h-8zM3 10h2v1h-2zM4 11h1v1h-1z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 12 12"><path fill="currentColor" d="M2 2h2v1h-2zM8 2h2v1h-2zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 12 12"><path fill="currentColor" d="M1 1h2v1h-2zM4 1h7v1h-7zM1 2h2v1h-2zM4 2h7v1h-7zM1 5h2v1h-2zM4 5h7v1h-7zM1 6h2v1h-2zM4 6h7v1h-7zM1 9h2v1h-2zM4 9h7v1h-7zM1 10h2v1h-2zM4 10h7v1h-7z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 12 12"><path fill="currentColor" d="M4 2h2v1h-2zM3 3h3v1h-3zM2 4h3v1h-3zM1 5h10v1h-10zM1 6h10v1h-10zM2 7h3v1h-3zM3 8h3v1h-3zM4 9h2v1h-2z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 12 12"><path fill="currentColor" d="M1 2h2v1h-2zM9 2h2v1h-2zM1 3h2v1h-2zM7 3h4v1h-4zM1 4h2v1h-2zM5 4h6v1h-6zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h2v1h-2zM5 7h6v1h-6zM1 8h2v1h-2zM7 8h4v1h-4zM1 9h2v1h-2zM9 9h2v1h-2z"/></symbol>
+  </svg>
 
-  <!-- Sound notification toast -->
+  <!-- Background cells that light up around the cursor -->
+  <canvas class="pixel-field" id="pixelField" aria-hidden="true"></canvas>
+  <div class="crt-overlay" id="crtOverlay"></div>
   <div id="toast" class="pixel-toast" role="status" aria-live="polite"></div>
 
-  <!-- Page Wrapper -->
   <div class="page-container">
-
-    <!-- Top Navigation Bar -->
-    <header class="top-nav" id="topNav">
+    <header class="top-nav px" id="topNav">
       <nav class="nav-links" aria-label="Main Navigation">
-        <!-- Home Link -->
-        <a href="#home" class="nav-link nav-home active" id="navHomeBtn">
-          <svg class="pixel-icon teal" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M8 1 L1 8 L3 8 L3 15 L7 15 L7 10 L9 10 L9 15 L13 15 L13 8 L15 8 Z" />
-          </svg>
-          <span>Home</span>
-        </a>
-
-        <!-- Pics of me Link -->
-        <a href="#gallery" class="nav-link nav-gallery" id="navGalleryBtn" title="View Pics of Mohamed Akram">
-          <svg class="pixel-icon pink" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor"
-              d="M2 4 h3 l1 -2 h4 l1 2 h3 v10 H2 Z M8 6 a3 3 0 1 0 0 6 a3 3 0 0 0 0 -6 Z M8 8 a1 1 0 1 1 0 2 a1 1 0 0 1 0 -2 Z" />
-          </svg>
-          <span>Pics of me</span>
-        </a>
-
-        <!-- Contact Me Link -->
-        <a href="#contact" class="nav-link nav-contact" id="navContactBtn">
-          <svg class="pixel-icon green" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M1 3 h14 v10 H1 Z M3 5 h10 v2 H3 Z M3 8 h6 v1 H3 Z M3 10 h8 v1 H3 Z" />
-          </svg>
-          <span>Contact me</span>
-        </a>
-
-        <!-- Snake Game Link -->
-        <a href="#snake" class="nav-link nav-snake" id="navSnakeBtn" title="Play 8-Bit Snake Game">
-          <svg class="pixel-icon orange" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M3 2 h5 v3 h-3 v3 h6 v-3 h2 v6 H8 v3 H3 v-6 h5 V5 H3 Z M13 8 h2 v2 h-2 Z" />
-          </svg>
-          <span>Snake Game</span>
-        </a>
+        <a href="#home" class="nav-link active" id="navHomeBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+        <a href="#projects" class="nav-link" id="navProjectsBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-code"/></svg><span>Projects</span></a>
+        <a href="#gallery" class="nav-link" id="navGalleryBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-camera"/></svg><span>Pics</span></a>
+        <a href="#contact" class="nav-link" id="navContactBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg><span>Contact</span></a>
+        <a href="#snake" class="nav-link" id="navSnakeBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-snake"/></svg><span>Snake</span></a>
       </nav>
 
-      <!-- Right Utility Actions -->
       <div class="nav-actions">
-        <!-- Sound FX Toggle -->
-        <button class="icon-btn" id="soundToggle" title="Toggle 8-bit Audio SFX" aria-label="Toggle Sound">
-          <svg class="pixel-icon" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M2 5 h3 l4 -4 v14 l-4 -4 H2 Z M11 5 v1 h2 v4 h-2 v1 h3 V5 Z" />
-          </svg>
+        <button class="icon-btn" id="soundToggle" title="Sound effects" aria-label="Sound effects" aria-pressed="true">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-sound"/></svg><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-mute"/></svg>
         </button>
-
-        <!-- CRT Mode Toggle -->
-        <button class="icon-btn" id="crtToggle" title="Toggle Retro CRT Scanlines" aria-label="Toggle CRT Effect">
-          <svg class="pixel-icon" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor"
-              d="M2 3 h12 v9 H2 Z M4 13 h8 v1 H4 Z M6 14 h4 v1 H6 Z M4 5 h8 v1 H4 Z M4 7 h8 v1 H4 Z M4 9 h8 v1 H4 Z" />
-          </svg>
-        </button>
-
-        <!-- Theme Toggle (Moon/Sun) -->
-        <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
-          <svg class="pixel-icon moon-icon" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M6 1 A7 7 0 0 0 14 11 A8 8 0 1 1 6 1 Z" />
-          </svg>
-        </button>
-
-        <!-- GitHub -->
-        <a href="https://github.com/akr4mcodes" target="_blank" rel="noopener noreferrer" class="icon-btn github-btn"
-          title="GitHub Profile (@akr4mcodes)" aria-label="GitHub">
-          <img src="icons and images/8-Bit Github Sticker.jpg" alt="GitHub" class="github-sticker">
-        </a>
+        <button class="icon-btn" id="crtToggle" title="CRT scanlines" aria-label="CRT scanlines" aria-pressed="true"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-crt"/></svg></button>
+        <div class="theme-picker">
+          <button class="icon-btn" id="themeToggle" title="Change theme" aria-label="Change theme" aria-haspopup="menu"
+            aria-expanded="false" aria-controls="themeMenu"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-palette"/></svg></button>
+          <div class="theme-menu px" id="themeMenu" role="menu" aria-label="Theme" hidden>
+            <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="ink">
+              <span class="swatch" data-theme="ink"><i></i><i></i><i></i></span>Ink
+            </button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="paper">
+              <span class="swatch" data-theme="paper"><i></i><i></i><i></i></span>Paper
+            </button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="handheld">
+              <span class="swatch" data-theme="handheld"><i></i><i></i><i></i></span>Handheld
+            </button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="annaba">
+              <span class="swatch" data-theme="annaba"><i></i><i></i><i></i></span>Annaba Night
+            </button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="plum">
+              <span class="swatch" data-theme="plum"><i></i><i></i><i></i></span>Plum
+            </button>
+          </div>
+        </div>
+        <a href="https://github.com/akr4mcodes" target="_blank" rel="noopener noreferrer" class="icon-btn"
+          title="GitHub (@akr4mcodes)" aria-label="GitHub"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
       </div>
     </header>
 
-    <!-- Main Two-Card Layout -->
-    <main class="main-layout" id="mainLayout">
-
-      <!-- Primary Left Card (Profile & Bio) -->
-      <section class="card primary-card" id="primaryCard">
-
-        <!-- Profile Header Area -->
-        <div class="profile-header">
-          <!-- Avatar with Cream Pixel Ring -->
-          <div class="avatar-wrapper">
-            <div class="avatar-ring">
-              <img src="icons and images/avatar.jpg" alt="Mohamed Akram Pixel Avatar" class="avatar-img" id="avatarImage">
-            </div>
+    <main id="mainLayout">
+      <section class="hero" id="home">
+        <div class="hero-main">
+          <div class="avatar-frame px">
+            <img src="icons and images/avatar.jpg" alt="Pixel art avatar of Mohamed Akram" class="avatar-img" width="132" height="132">
           </div>
-
-          <!-- Name & Taglines -->
-          <div class="profile-details">
-            <h1 class="pixel-name">Mohamed Akram</h1>
-            <div class="taglines">
-              <p class="tagline-line">I love algebra, coffee and Artificial Intelligence.</p>
-              <p class="tagline-line">Ai & Data science major in Economics .</p>
-              <p class="tagline-line">Economics student in Algeria.</p>
-            </div>
-
-            <!-- Tech Stack Badges Row -->
-            <div class="tech-stack-row" aria-label="Technology Stack">
-
-              <!-- Python -->
-              <div class="pixel-badge badge-python" title="Python (AI & Data Analysis)" data-tech="Python">
-                <svg viewBox="0 0 24 24" width="22" height="22" class="badge-svg">
-                  <path fill="#3776AB"
-                    d="M12 2 C7 2 7 4 7 4 L7 7 L12 7 L12 8 L5 8 C2 8 2 12 2 12 L2 15 C2 17 4 17 4 17 L6 17 L6 14 C6 13 7 12 8 12 L13 12 C14 12 15 11 15 10 L15 5 C15 2 12 2 12 2 Z M9 4 A1 1 0 1 1 9 6 A1 1 0 0 1 9 4 Z" />
-                  <path fill="#FFD43B"
-                    d="M12 22 C17 22 17 20 17 20 L17 17 L12 17 L12 16 L19 16 C22 16 22 12 22 12 L22 9 C22 7 20 7 20 7 L18 7 L18 10 C18 11 17 12 16 12 L11 12 C10 12 9 13 9 14 L9 19 C9 22 12 22 12 22 Z M15 20 A1 1 0 1 1 15 18 A1 1 0 0 1 15 20 Z" />
-                </svg>
-              </div>
-
-              <!-- JavaScript -->
-              <div class="pixel-badge badge-js" title="JavaScript (Web & Logic)" data-tech="JavaScript">
-                <span class="badge-text-js">JS</span>
-              </div>
-
-              <!-- React (Cyan Atom Orbit) -->
-              <div class="pixel-badge badge-react" title="React.js (Front-End UI)" data-tech="React">
-                <svg viewBox="0 0 32 32" width="24" height="24" class="badge-svg react-svg">
-                  <circle cx="16" cy="16" r="3.2" fill="#00d8ff" />
-                  <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#00d8ff" stroke-width="2"
-                    transform="rotate(0 16 16)" />
-                  <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#00d8ff" stroke-width="2"
-                    transform="rotate(60 16 16)" />
-                  <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#00d8ff" stroke-width="2"
-                    transform="rotate(120 16 16)" />
-                </svg>
-              </div>
-
-              <!-- Node.js -->
-              <div class="pixel-badge badge-node" title="Node.js (Backend & APIs)" data-tech="Node.js">
-                <svg viewBox="0 0 24 24" width="22" height="22" class="badge-svg">
-                  <path fill="#68a063" d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z" />
-                  <path fill="#ffffff" d="M8 8 h2 v8 h-2 Z M14 8 h2 v4 h2 v4 h-2 v-2 h-2 Z" />
-                </svg>
-              </div>
-
-              <!-- PHP -->
-              <div class="pixel-badge badge-php" title="PHP (Backend Scripting)" data-tech="PHP">
-                <span class="badge-text-php">PHP</span>
-              </div>
-
-              <!-- MySQL -->
-              <div class="pixel-badge badge-mysql" title="MySQL (Database Management)" data-tech="MySQL">
-                <span class="badge-text-mysql"><span class="my-part">My</span><span class="sql-part">SQL</span></span>
-              </div>
-
-              <!-- C -->
-              <div class="pixel-badge badge-c" title="C (Low-Level Systems)" data-tech="C">
-                <div class="c-circle">
-                  <span>C</span>
-                </div>
-              </div>
-
-              <!-- C++ -->
-              <div class="pixel-badge badge-cpp" title="C++ (Algorithms & High Performance)" data-tech="C++">
-                <div class="cpp-circle">
-                  <span>C++</span>
-                </div>
-              </div>
-
-            </div>
+          <h1 aria-label="Mohamed Akram"><span aria-hidden="true">Mohamed</span> <span aria-hidden="true">Akram</span></h1>
+          <p class="hero-lede">AI &amp; Data Science major in Economics, studying in Algeria. I love algebra, coffee and Artificial Intelligence.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">See my projects</a>
+            <button class="btn" type="button" id="heroContactBtn">Contact me</button>
           </div>
         </div>
 
-        <!-- Horizontal divider line -->
-        <hr class="pixel-divider">
-
-        <!-- About Me Section -->
-        <div class="about-section">
-          <h2 class="section-title">About me</h2>
-          <div class="about-paragraphs">
-            <p>
-              I'm Mohamed Akram and I'm a developer and economics student from Algeria. I love to combine analytical
-              thinking with coding to create intelligent algorithms, automated data pipelines, and modern web tools that
-              turn complex numbers into meaningful solutions.
-            </p>
-            <p>
-              My primary passion is Artificial Intelligence and quantitative analysis, exploring how machine learning
-              models and neural networks can decode economic systems, forecast financial trends, and automate
-              intelligent reasoning.
-            </p>
-            <p>
-              As stated above, I love deep analysis and good coffee! I enjoy coding in Python and C++ for algorithms,
-              JavaScript and React for interactive interfaces, and managing structured databases with MySQL and Node.js.
-            </p>
-          </div>
-        </div>
-
-        <!-- Client Services Section -->
-        <div class="offer-section">
-          <div class="offer-heading">
-            <span class="section-kicker">SERVICES</span>
-            <h2 class="section-title">What I Offer to My Clients</h2>
-            <p class="offer-intro">Thoughtful digital solutions for brands that want to look better, work smarter, and grow online.</p>
-          </div>
-
-          <div class="offer-grid">
-            <article class="offer-item">
-              <span class="offer-number">01</span>
-              <div>
-                <h3>E-commerce Websites</h3>
-                <p>Conversion-focused storefronts, welcome pages, dashboards, and multi-page experiences built around your brand.</p>
-                <span class="offer-tag">React · Node.js · Firebase</span>
-              </div>
-            </article>
-
-            <article class="offer-item">
-              <span class="offer-number">02</span>
-              <div>
-                <h3>Portfolio &amp; Brand Sites</h3>
-                <p>Custom portfolio websites with a clear design system, smooth animations, and an identity your audience remembers.</p>
-                <span class="offer-tag">Figma · JavaScript · CSS3</span>
-              </div>
-            </article>
-
-            <article class="offer-item">
-              <span class="offer-number">03</span>
-              <div>
-                <h3>Mobile Store Apps</h3>
-                <p>Cross-platform Flutter apps that give customers a simple, reliable way to browse products and take action.</p>
-                <span class="offer-tag">Flutter · Firebase · APIs</span>
-              </div>
-            </article>
-
-            <article class="offer-item">
-              <span class="offer-number">04</span>
-              <div>
-                <h3>Analyse &amp; Statistics for Your Business</h3>
-                <p>Data-driven insights, quantitative market research, and predictive statistical models to help your business make smarter decisions and grow efficiently.</p>
-                <span class="offer-tag">Python · Statistics · Data Analysis</span>
-              </div>
-            </article>
-
-            <article class="offer-item">
-              <span class="offer-number">05</span>
-              <div>
-                <h3>Custom Business &amp; Management Software</h3>
-                <p>Tailored management systems for dental clinics, fitness centers, and private practices—automating appointments, patient/member records, billing, and daily workflows.</p>
-                <span class="offer-tag">Desktop &amp; Web · SQL · Admin Dashboards · CRM</span>
-              </div>
-            </article>
-
-            <article class="offer-item">
-              <span class="offer-number">06</span>
-              <div>
-                <h3>Automation &amp; AI for Business</h3>
-                <p>Intelligent automations to eliminate repetitive tasks: 24/7 WhatsApp &amp; web support bots, automated invoice data extraction, real-time inventory syncing, and smart CRM workflows.</p>
-                <span class="offer-tag">AI Agents · LLMs · Python · Webhooks · APIs</span>
-              </div>
-            </article>
-          </div>
-
-          <div class="offer-footer">
-            <span class="offer-footer-label">BUILD · LAUNCH · GROW</span>
-            <span>Vercel · Netlify · Namecheap</span>
-          </div>
-        </div>
-
-        <!-- Verified Certifications & Education Section -->
-        <div class="credentials-section">
-          <div class="credentials-heading">
-            <span class="section-kicker">CREDENTIALS</span>
-            <h2 class="section-title">Certifications &amp; Education</h2>
-            <p class="credentials-intro">Verified accreditations in Artificial Intelligence, autonomous agents, and quantitative economics.</p>
-          </div>
-
-          <div class="credentials-grid">
-            <!-- OpenAI Applied AI Foundation -->
-            <article class="credential-item">
-              <div class="credential-badge-row">
-                <span class="cred-org-tag openai">OPENAI · 2026</span>
-                <span class="cred-status">VERIFIED</span>
-              </div>
-              <h3 class="cred-title">Applied AI Foundation</h3>
-              <p class="cred-desc">Foundations of Generative AI, Large Language Model architectures, fine-tuning, and neural reasoning pipelines.</p>
-              <div class="cred-footer">
-                <a href="determination/certificates/applied-ai-foundation-from--open-ai--.pdf" target="_blank" rel="noopener noreferrer" class="cred-link">
-                  View Credential (PDF) ↗
-                </a>
-              </div>
-            </article>
-
-            <!-- Anthropic Agent Skills -->
-            <article class="credential-item">
-              <div class="credential-badge-row">
-                <span class="cred-org-tag anthropic">ANTHROPIC · 2026</span>
-                <span class="cred-status">VERIFIED</span>
-              </div>
-              <h3 class="cred-title">Introduction to Agent Skills</h3>
-              <p class="cred-desc">Engineering autonomous AI agents, multi-step tool use, reasoning loops, and structured Claude workflows.</p>
-              <div class="cred-footer">
-                <a href="determination/certificates/certificate-introduction-to-agent-skills-from-anthropic.pdf" target="_blank" rel="noopener noreferrer" class="cred-link">
-                  View Credential (PDF) ↗
-                </a>
-              </div>
-            </article>
-
-            <!-- ESSG Annaba -->
-            <article class="credential-item credential-item-full">
-              <div class="credential-badge-row">
-                <span class="cred-org-tag essg">ESSG ANNABA · 2024 - 2026</span>
-                <span class="cred-status in-progress">PREPARATORY CYCLE</span>
-              </div>
-              <h3 class="cred-title">Quantitative Economics &amp; Applied AI</h3>
-              <p class="cred-desc">Rigorous quantitative foundations in econometrics, linear algebra, calculus, mathematical optimization, and financial data analytics.</p>
-              <div class="cred-footer">
-                <span class="cred-school">École Supérieure de Sciences de Gestion d'Annaba · Algeria</span>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- Interactive Retro Quick Launchpad -->
-        <div class="quick-launchpad">
-          <div class="launch-header">
-            <span class="launch-label">INTERACTIVE HUB</span>
-            <span class="launch-status">> Ready to explore</span>
-          </div>
-          <div class="launch-actions">
-            <button class="launch-pill launch-snake" id="launchSnakeBtn" title="Play 8-Bit Snake Game">
-              <svg viewBox="0 0 16 16" width="14" height="14" class="launch-icon">
-                <path fill="currentColor" d="M3 2 h5 v3 h-3 v3 h6 v-3 h2 v6 H8 v3 H3 v-6 h5 V5 H3 Z M13 8 h2 v2 h-2 Z" />
-              </svg>
-              <span>Play Snake Arcade</span>
-            </button>
-            <button class="launch-pill launch-gallery" id="launchGalleryBtn" title="Explore Life & Aesthetics in Annaba Gallery">
-              <svg viewBox="0 0 16 16" width="14" height="14" class="launch-icon">
-                <path fill="currentColor" d="M2 4 h3 l1 -2 h4 l1 2 h3 v10 H2 Z M8 6 a3 3 0 1 0 0 6 a3 3 0 0 0 0 -6 Z" />
-              </svg>
-              <span>Pics of Me Gallery</span>
-            </button>
-            <button class="launch-pill launch-music" id="launchMusicBtn" title="Toggle 8-Bit Lo-Fi Cassette Tape">
-              <svg viewBox="0 0 16 16" width="14" height="14" class="launch-icon">
-                <path fill="currentColor" d="M2 3 h12 v10 H2 Z M4 5 h8 v6 H4 Z M6 7 a1 1 0 1 0 0 2 a1 1 0 0 0 0 -2 Z M10 7 a1 1 0 1 0 0 2 a1 1 0 0 0 0 -2 Z" />
-              </svg>
-              <span>Lo-Fi Cassette</span>
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Sidebar Right Column (Extra Data + My Projects in Red Zone) -->
-      <div class="sidebar-column">
-
-        <!-- Sidebar Card (Extra Data) -->
-        <aside class="card sidebar-card" id="sidebarCard">
-          <h2 class="section-title">Extra data</h2>
-
-          <div class="stats-list">
-            <div class="stat-row">
-              <span class="stat-label">Country</span>
-              <span class="stat-value">Algeria 🇩🇿</span>
-            </div>
-            <div class="stat-row">
-              <span class="stat-label">Status</span>
-              <span class="stat-value">Student</span>
-            </div>
-            <div class="stat-row">
-              <span class="stat-label">Field</span>
-              <span class="stat-value">Economics</span>
-            </div>
-            <div class="stat-row">
-              <span class="stat-label">Passions</span>
-              <span class="stat-value">Software Development &amp; AI</span>
-            </div>
-            <div class="stat-row">
-              <span class="stat-label">Degree</span>
-              <span class="stat-value">2nd Year Preparatory</span>
-            </div>
-          </div>
-
-          <!-- Accent Callout Tag -->
-          <div class="sidebar-tag-wrapper">
-            <a href="#gallery" class="sidebar-tag" id="sidebarTagLink">#AlgeriaAI</a>
-          </div>
-
-          <!-- Retro Terminal Mini-Widget -->
-          <div class="mini-terminal">
-            <div class="terminal-bar">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-              <span class="terminal-title">akram@alg:~$</span>
-            </div>
-            <div class="terminal-body" id="termOutput">
-              <span class="prompt">$</span> python -c "print('Hello, World!')"<br>
-              <span class="term-green">> im Ready :) .</span>
-            </div>
-          </div>
+        <aside class="hero-side" id="sidebarCard" aria-label="Extra data">
+          <dl class="stats px">
+            <div><dt>Country</dt><dd>Algeria 🇩🇿</dd></div>
+            <div><dt>Status</dt><dd>Student</dd></div>
+            <div><dt>Field</dt><dd>Economics</dd></div>
+            <div><dt>Passions</dt><dd>Software Development &amp; AI</dd></div>
+            <div><dt>Degree</dt><dd>2nd Year Preparatory</dd></div>
+          </dl>
+          <button class="terminal px" type="button" id="terminal" title="Run another command">
+            <span class="terminal-title">akram@alg:~$</span>
+            <span class="terminal-body"><span class="prompt">$</span> <span id="termCommand">python -c "print('Hello, World!')"</span><br><span class="term-out" id="termResult">&gt; im Ready :) .</span></span>
+          </button>
         </aside>
 
-        <!-- My Projects Card (Placed directly in the red zone!) -->
-        <section class="card projects-sidebar-card" id="projectsSidebarCard">
-          <div class="sidebar-projects-header">
-            <h2 class="section-title">My projects</h2>
-            <span class="project-count-pill">4 REPOS</span>
-          </div>
+        <ul class="stack" aria-label="Languages and tools">
+            <li><button class="lang" type="button" data-tech="Python" data-use="AI &amp; Data Analysis"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-python"/></svg><span>Python</span></button></li>
+            <li><button class="lang" type="button" data-tech="JavaScript" data-use="Web &amp; Logic"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-javascript"/></svg><span>JavaScript</span></button></li>
+            <li><button class="lang" type="button" data-tech="React" data-use="Front-End UI"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-react"/></svg><span>React</span></button></li>
+            <li><button class="lang" type="button" data-tech="Node.js" data-use="Backend &amp; APIs"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-node"/></svg><span>Node.js</span></button></li>
+            <li><button class="lang" type="button" data-tech="PHP" data-use="Backend Scripting"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-php"/></svg><span>PHP</span></button></li>
+            <li><button class="lang" type="button" data-tech="MySQL" data-use="Database Management"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-mysql"/></svg><span>MySQL</span></button></li>
+            <li><button class="lang" type="button" data-tech="C" data-use="Low-Level Systems"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-c"/></svg><span>C</span></button></li>
+            <li><button class="lang" type="button" data-tech="C++" data-use="Algorithms &amp; High Performance"><svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-cpp"/></svg><span>C++</span></button></li>
+        </ul>
+      </section>
 
-          <div class="sidebar-projects-list">
-            <!-- Project 1: Management Innovation Club -->
-            <article class="sidebar-project-item">
-              <div class="sp-header">
-                <span class="project-tag web">WEB</span>
-                <span class="sp-year">2026</span>
-              </div>
-              <h3 class="sp-title">Management Innovation Club</h3>
-              <p class="sp-desc">Official digital platform for ESSG Annaba's club. Central hub for club initiatives, workshops, seminars, and collaboration resources.</p>
-              <div class="sp-tech">
-                <span class="tech-pill">React.js</span>
-                <span class="tech-pill">Tailwind CSS</span>
-                <span class="tech-pill">Vercel</span>
-              </div>
-              <div class="sp-links">
-                <a href="https://managementinnovationclub.vercel.app/" target="_blank" rel="noopener noreferrer">Live Site ↗</a>
-                <a href="https://github.com/akr4mcodes/ManagementinnovationClub" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
-              </div>
-            </article>
+      <section class="section" id="projects">
+        <h2>My projects</h2>
+        <div class="project-grid">
+          <article class="project px">
+            <p class="project-meta"><span>WEB</span><span>2026</span></p>
+            <h3>Management Innovation Club</h3>
+            <p class="project-desc">Official digital platform for ESSG Annaba's club. Central hub for club initiatives, workshops, seminars, and collaboration resources.</p>
+            <ul class="tags" aria-label="Built with"><li>React.js</li><li>Tailwind CSS</li><li>Vercel</li></ul>
+            <div class="project-links">
+              <a href="https://managementinnovationclub.vercel.app/" target="_blank" rel="noopener noreferrer">Live Site ↗</a>
+              <a href="https://github.com/akr4mcodes/ManagementinnovationClub" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+            </div>
+          </article>
 
-            <!-- Project 2: DragonTec -->
-            <article class="sidebar-project-item">
-              <div class="sp-header">
-                <span class="project-tag ecom">E-COM</span>
-                <span class="sp-year">2026</span>
-              </div>
-              <h3 class="sp-title">DragonTec</h3>
-              <p class="sp-desc">Modern e-commerce platform dedicated to high-performance laptops and premium tech accessories with dynamic product listings and sleek UI.</p>
-              <div class="sp-tech">
-                <span class="tech-pill">React</span>
-                <span class="tech-pill">Tailwind CSS</span>
-                <span class="tech-pill">Netlify</span>
-              </div>
-              <div class="sp-links">
-                <a href="https://dragontec.netlify.app/" target="_blank" rel="noopener noreferrer">Live Store ↗</a>
-                <a href="https://github.com/akr4mcodes/dragontec" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
-              </div>
-            </article>
+          <article class="project px">
+            <p class="project-meta"><span>E-COM</span><span>2026</span></p>
+            <h3>DragonTec</h3>
+            <p class="project-desc">Modern e-commerce platform dedicated to high-performance laptops and premium tech accessories with dynamic product listings and sleek UI.</p>
+            <ul class="tags" aria-label="Built with"><li>React</li><li>Tailwind CSS</li><li>Netlify</li></ul>
+            <div class="project-links">
+              <a href="https://dragontec.netlify.app/" target="_blank" rel="noopener noreferrer">Live Store ↗</a>
+              <a href="https://github.com/akr4mcodes/dragontec" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+            </div>
+          </article>
 
-            <!-- Project 3: Mobility Hub -->
-            <article class="sidebar-project-item">
-              <div class="sp-header">
-                <span class="project-tag sec">SEC · FULLSTACK</span>
-                <span class="sp-year">2026</span>
-              </div>
-              <h3 class="sp-title">Mobility Hub — Hackathon</h3>
-              <p class="sp-desc">Secured university hackathon platform for student and teacher study &amp; work abroad stages. Features role portals (Student, Teacher, Admin), hardened cybersecurity defenses, email authentication, and automated database pipelines.</p>
-              <div class="sp-tech">
-                <span class="tech-pill">FastAPI</span>
-                <span class="tech-pill">React</span>
-                <span class="tech-pill">PostgreSQL</span>
-                <span class="tech-pill">Email Auth</span>
-                <span class="tech-pill">Docker</span>
-              </div>
-              <div class="sp-links">
-                <a href="https://github.com/Sou1lah/hackathon---2026-30-04" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
-              </div>
-            </article>
+          <article class="project px">
+            <p class="project-meta"><span>SEC · FULLSTACK</span><span>2026</span></p>
+            <h3>Mobility Hub — Hackathon</h3>
+            <p class="project-desc">Secured university hackathon platform for student and teacher study &amp; work abroad stages. Features role portals (Student, Teacher, Admin), hardened cybersecurity defenses, email authentication, and automated database pipelines.</p>
+            <ul class="tags" aria-label="Built with"><li>FastAPI</li><li>React</li><li>PostgreSQL</li><li>Email Auth</li><li>Docker</li></ul>
+            <div class="project-links">
+              <a href="https://github.com/Sou1lah/hackathon---2026-30-04" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+            </div>
+          </article>
 
-            <!-- Project 4: HomeBite -->
-            <article class="sidebar-project-item">
-              <div class="sp-header">
-                <span class="project-tag app">APP</span>
-                <span class="sp-year">2026</span>
-              </div>
-              <h3 class="sp-title">HomeBite</h3>
-              <p class="sp-desc">Mobile food delivery application in Algeria connecting hungry customers with authentic home-cooked meals, localized menus, real-time ordering, and streamlined courier dispatching.</p>
-              <div class="sp-tech">
-                <span class="tech-pill">Flutter</span>
-                <span class="tech-pill">Dart</span>
-                <span class="tech-pill">Firebase</span>
-                <span class="tech-pill">REST APIs</span>
-              </div>
-              <div class="sp-links">
-                <a href="https://github.com/akr4mcodes/HomeBite.git" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
-              </div>
-            </article>
-          </div>
-        </section>
+          <article class="project px">
+            <p class="project-meta"><span>APP</span><span>2026</span></p>
+            <h3>HomeBite</h3>
+            <p class="project-desc">Mobile food delivery application in Algeria connecting hungry customers with authentic home-cooked meals, localized menus, real-time ordering, and streamlined courier dispatching.</p>
+            <ul class="tags" aria-label="Built with"><li>Flutter</li><li>Dart</li><li>Firebase</li><li>REST APIs</li></ul>
+          </article>
 
-      </div>
+        </div>
+      </section>
 
+      <section class="section split" id="about">
+        <h2>About me</h2>
+        <div class="prose">
+          <p>
+            I'm Mohamed Akram and I'm a developer and economics student from Algeria. I love to combine analytical
+            thinking with coding to create intelligent algorithms, automated data pipelines, and modern web tools that
+            turn complex numbers into meaningful solutions.
+          </p>
+          <p>
+            My primary passion is Artificial Intelligence and quantitative analysis, exploring how machine learning
+            models and neural networks can decode economic systems, forecast financial trends, and automate
+            intelligent reasoning.
+          </p>
+          <p>
+            As stated above, I love deep analysis and good coffee! I enjoy coding in Python and C++ for algorithms,
+            JavaScript and React for interactive interfaces, and managing structured databases with MySQL and Node.js.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="services">
+        <h2>What I offer to my clients</h2>
+        <p class="section-intro">Thoughtful digital solutions for brands that want to look better, work smarter, and grow online.</p>
+        <div class="service-grid px">
+          <article class="service">
+            <h3>E-commerce Websites</h3>
+            <p>Conversion-focused storefronts, welcome pages, dashboards, and multi-page experiences built around your brand.</p>
+            <p class="service-tools">React · Node.js · Firebase</p>
+          </article>
+
+          <article class="service">
+            <h3>Portfolio &amp; Brand Sites</h3>
+            <p>Custom portfolio websites with a clear design system, smooth animations, and an identity your audience remembers.</p>
+            <p class="service-tools">Figma · JavaScript · CSS3</p>
+          </article>
+
+          <article class="service">
+            <h3>Mobile Store Apps</h3>
+            <p>Cross-platform Flutter apps that give customers a simple, reliable way to browse products and take action.</p>
+            <p class="service-tools">Flutter · Firebase · APIs</p>
+          </article>
+
+          <article class="service">
+            <h3>Analyse &amp; Statistics for Your Business</h3>
+            <p>Data-driven insights, quantitative market research, and predictive statistical models to help your business make smarter decisions and grow efficiently.</p>
+            <p class="service-tools">Python · Statistics · Data Analysis</p>
+          </article>
+
+          <article class="service">
+            <h3>Custom Business &amp; Management Software</h3>
+            <p>Tailored management systems for dental clinics, fitness centers, and private practices—automating appointments, patient/member records, billing, and daily workflows.</p>
+            <p class="service-tools">Desktop &amp; Web · SQL · Admin Dashboards · CRM</p>
+          </article>
+
+          <article class="service">
+            <h3>Automation &amp; AI for Business</h3>
+            <p>Intelligent automations to eliminate repetitive tasks: 24/7 WhatsApp &amp; web support bots, automated invoice data extraction, real-time inventory syncing, and smart CRM workflows.</p>
+            <p class="service-tools">AI Agents · LLMs · Python · Webhooks · APIs</p>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="section" id="credentials">
+        <h2>Certifications &amp; education</h2>
+        <div class="cred-list">
+          <article class="cred px">
+            <p class="cred-org">OpenAI, 2026</p>
+            <h3>Applied AI Foundations</h3>
+            <p>Foundations of Generative AI, Large Language Model architectures, fine-tuning, and neural reasoning pipelines.</p>
+            <a href="determination/certificates/applied-ai-foundation-from--open-ai--.pdf" target="_blank" rel="noopener noreferrer">View certificate (PDF)</a>
+          </article>
+          <article class="cred px">
+            <p class="cred-org">Anthropic, 2026</p>
+            <h3>Introduction to Agent Skills</h3>
+            <p>Engineering autonomous AI agents, multi-step tool use, reasoning loops, and structured Claude workflows.</p>
+            <a href="determination/certificates/certificate-introduction-to-agent-skills-from-anthropic.pdf" target="_blank" rel="noopener noreferrer">View certificate (PDF)</a>
+          </article>
+          <article class="cred cred-wide px">
+            <p class="cred-org">ESSG Annaba, 2024 to 2026, preparatory cycle</p>
+            <h3>Quantitative Economics &amp; Applied AI</h3>
+            <p>Rigorous quantitative foundations in econometrics, linear algebra, calculus, mathematical optimization, and financial data analytics.</p>
+            <p class="cred-school">École Supérieure de Sciences de Gestion d'Annaba, Algeria</p>
+          </article>
+        </div>
+      </section>
     </main>
 
-    <!-- Footer -->
     <footer class="page-footer">
-      <p>© 2026 Mohamed Akram — Designed in 8-bit Retro Aesthetic</p>
+      <p>© 2026 Mohamed Akram</p>
+      <a href="mailto:contactakramdev23@gmail.com">contactakramdev23@gmail.com</a>
     </footer>
-
   </div>
 
   <!-- ================= MODALS ================= -->
@@ -522,27 +302,13 @@
     <!-- Top Retro Navigation Bar -->
     <header class="gallery-page-nav">
       <div class="gallery-nav-left">
-        <button class="gallery-back-btn" id="closeGalleryBtn" title="Back to Portfolio">
-          <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-            <rect x="9" y="3" width="2" height="2" fill="currentColor" />
-            <rect x="7" y="5" width="2" height="2" fill="currentColor" />
-            <rect x="5" y="7" width="2" height="2" fill="currentColor" />
-            <rect x="7" y="9" width="2" height="2" fill="currentColor" />
-            <rect x="9" y="11" width="2" height="2" fill="currentColor" />
-            <rect x="7" y="7" width="6" height="2" fill="currentColor" />
-          </svg>
-          <span>← Back to Home</span>
+        <button class="gallery-back-btn" id="closeGalleryBtn" title="Back to Portfolio"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-back"/></svg><span>Back to home</span>
         </button>
       </div>
 
       <div class="gallery-nav-center">
-        <div class="gallery-title-wrapper">
-          <svg class="pixel-icon pink" viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges">
-            <rect x="2" y="4" width="12" height="10" fill="currentColor" />
-            <rect x="5" y="2" width="6" height="2" fill="currentColor" />
-            <circle cx="8" cy="9" r="2.5" fill="#12151c" />
-          </svg>
-          <h2 class="gallery-heading" id="galleryPageTitle">PICS OF MOHAMED AKRAM</h2>
+        <div class="gallery-title-wrapper"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-camera"/></svg>
+          <h2 class="gallery-heading" id="galleryPageTitle">Pics of Mohamed Akram</h2>
         </div>
       </div>
 
@@ -596,9 +362,9 @@
         <!-- 4. Autoplaying Dino Game Video -->
         <article class="pinterest-card pin-video-card">
           <div class="pin-image-wrapper">
-            <video class="pin-img pin-video" src="cracking dino game.MP4" autoplay loop muted playsinline
-              preload="auto"></video>
-            <span class="video-badge">▶ AUTO-PLAY VIDEO</span>
+            <video class="pin-img pin-video" src="cracking dino game.MP4" loop muted playsinline
+              preload="none"></video>
+            <span class="video-badge">Video</span>
           </div>
           <div class="pin-meta">
             <div class="pin-author">
@@ -788,39 +554,37 @@
     <div class="modal-window">
       <div class="modal-header">
         <div class="modal-title-group">
-          <svg class="pixel-icon green" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M1 3 h14 v10 H1 Z M3 5 h10 v2 H3 Z M3 8 h6 v1 H3 Z M3 10 h8 v1 H3 Z" />
-          </svg>
+          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg>
           <h3 id="modalContactTitle">Contact Mohamed Akram</h3>
         </div>
-        <button class="modal-close-btn" id="closeContactBtn" aria-label="Close modal">✕</button>
+        <button class="modal-close-btn" id="closeContactBtn" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <div class="modal-body">
-        <p class="contact-intro"></p>
+        <p class="contact-intro">Have a project in mind or a question? Send me an email or message me on Instagram.</p>
 
         <div class="contact-methods">
           <div class="contact-row">
-            <span class="contact-type">Email:</span>
-            <span class="contact-val" id="emailVal">contactakramdev23@gmail.com</span>
+            <span class="contact-type">Email</span>
+            <span class="contact-val" id="emailVal">contactakramdev23@<wbr>gmail.com</span>
             <button class="copy-btn" data-copy="contactakramdev23@gmail.com">Copy</button>
           </div>
 
           <div class="contact-row">
-            <span class="contact-type">instagram:</span>
+            <span class="contact-type">Instagram</span>
             <span class="contact-val" id="instagramVal">akr4mx</span>
             <button class="copy-btn" data-copy="akr4mx">Copy</button>
           </div>
 
           <div class="contact-row">
-            <span class="contact-type">Location:</span>
-            <span class="contact-val">Algiers, Algeria 🇩🇿</span>
+            <span class="contact-type">Location</span>
+            <span class="contact-val">Annaba, Algeria 🇩🇿</span>
           </div>
         </div>
 
         <div class="social-links-row">
-          <a href="mailto:contactakramdev23@gmail.com" class="pixel-btn send-mail-btn">
-            ✉ Send Direct Email
+          <a href="mailto:contactakramdev23@gmail.com" class="btn btn-primary">
+            Send an email
           </a>
         </div>
       </div>
@@ -833,26 +597,24 @@
     <div class="modal-window arcade-window">
       <div class="modal-header">
         <div class="modal-title-group">
-          <svg class="pixel-icon orange" viewBox="0 0 16 16" width="16" height="16">
-            <path fill="currentColor" d="M3 2 h5 v3 h-3 v3 h6 v-3 h2 v6 H8 v3 H3 v-6 h5 V5 H3 Z M13 8 h2 v2 h-2 Z" />
-          </svg>
+          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-snake"/></svg>
           <h3 id="modalSnakeTitle">Retro 8-Bit Snake</h3>
         </div>
-        <button class="modal-close-btn" id="closeSnakeBtn" aria-label="Close modal">✕</button>
+        <button class="modal-close-btn" id="closeSnakeBtn" aria-label="Close"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <div class="modal-body arcade-body">
         <!-- Score Bar -->
         <div class="snake-scoreboard">
           <div class="score-box">
-            <span class="score-label">SCORE:</span>
+            <span class="score-label">Score</span>
             <span class="score-val" id="snakeScore">0</span>
           </div>
           <div class="score-box">
-            <span class="score-label">BEST:</span>
+            <span class="score-label">Best</span>
             <span class="score-val" id="snakeHighScore">0</span>
           </div>
-          <button class="pixel-btn restart-btn" id="snakeRestartBtn">↺ Restart</button>
+          <button class="btn btn-small" id="snakeRestartBtn">Restart</button>
         </div>
 
         <!-- Canvas Container -->
@@ -860,9 +622,9 @@
           <canvas id="snakeCanvas" width="360" height="360"></canvas>
           <div class="game-overlay" id="snakeOverlay">
             <div class="overlay-card" id="snakeOverlayCard">
-              <h4 class="overlay-title" id="overlayTitle">SNAKE ARCADE</h4>
+              <h4 class="overlay-title" id="overlayTitle">Snake arcade</h4>
               <p class="overlay-sub" id="overlaySub">Arrow Keys / WASD or Swipe to Move</p>
-              <button class="pixel-btn start-game-btn" id="snakeStartBtn">▶ START GAME</button>
+              <button class="btn btn-primary" id="snakeStartBtn">Start game</button>
             </div>
           </div>
         </div>
@@ -871,236 +633,56 @@
     </div>
   </div>
 
-  <!-- Retro Flip Music Player Floating Widget -->
-  <aside class="flip-music-container" id="flipMusicContainer" aria-label="Retro Music Player">
-    <div class="flip-music-panel" id="flipMusicPanel">
-      <!-- Attached Toggle Handle / Floating Tab on Left Edge -->
-      <button class="flip-music-toggle" id="flipMusicToggle" title="Open Music Player" aria-expanded="false"
-        aria-controls="flipMusicDrawer">
-        <div class="music-icon-ring" id="musicIconRing">
-          <svg class="music-note-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13" />
-            <circle cx="6" cy="18" r="3" fill="currentColor" />
-            <circle cx="18" cy="16" r="3" fill="currentColor" />
-          </svg>
-          <span class="music-sound-pulse"></span>
+  <!-- Music player: edge tab on wide screens, bottom bar on narrow ones -->
+  <aside class="music" id="music" aria-label="Music player">
+    <div class="music-panel px" id="musicPanel" role="region" aria-label="Music player controls">
+      <div class="music-now">
+        <img src="music/covers/7am.jpg" alt="" class="music-cover" id="musicCover" width="84" height="84">
+        <div class="music-meta">
+          <p class="music-title" id="musicTitle"></p>
+          <p class="music-artist" id="musicArtist"></p>
         </div>
-        <div class="music-toggle-arrow" id="musicToggleArrow">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
-            <path d="M10.5 2.5 L5 8 L10.5 13.5 L12 12 L7.8 8 L12 4 Z" />
-          </svg>
-        </div>
-      </button>
-
-      <!-- Expanded Music Drawer / Card with Swipe Views -->
-      <div class="flip-music-drawer" id="flipMusicDrawer" role="region" aria-label="Music Player Controls">
-        <div class="music-views-slider" id="musicViewsSlider">
-
-          <!-- View 1: Main Now Playing Card (Exact match to screenshot) -->
-          <div class="music-view music-view-main" id="musicViewMain">
-            <!-- Top Header with Pixel SVG Icons -->
-            <div class="music-drawer-header">
-              <div class="drawer-header-left">
-                <button class="drawer-collapse-btn" id="drawerCollapseBtn" title="Collapse Player"
-                  aria-label="Collapse">
-                  <svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges">
-                    <rect x="5" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="7" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="9" y="7" width="2" height="2" fill="currentColor" />
-                    <rect x="7" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="5" y="11" width="2" height="2" fill="currentColor" />
-                  </svg>
-                </button>
-                <div class="status-indicator">
-                  <span class="status-dot" id="musicStatusDot"></span>
-                  <span class="status-text" id="musicStatusText">PAUSED</span>
-                </div>
-              </div>
-              <div class="drawer-header-right">
-                <button class="music-hdr-btn" id="musicShuffleBtn" title="Toggle Shuffle" aria-label="Shuffle">
-                  <svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges">
-                    <rect x="2" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="4" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="6" y="7" width="4" height="2" fill="currentColor" />
-                    <rect x="10" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="12" y="11" width="2" height="2" fill="currentColor" />
-                    <rect x="2" y="11" width="2" height="2" fill="currentColor" />
-                    <rect x="4" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="10" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="12" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="12" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="10" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="12" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="10" y="11" width="2" height="2" fill="currentColor" />
-                  </svg>
-                </button>
-                <button class="music-hdr-btn" id="musicLoopBtn" title="Toggle Loop" aria-label="Loop">
-                  <svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges">
-                    <rect x="4" y="3" width="8" height="2" fill="currentColor" />
-                    <rect x="12" y="5" width="2" height="3" fill="currentColor" />
-                    <rect x="4" y="11" width="8" height="2" fill="currentColor" />
-                    <rect x="2" y="8" width="2" height="3" fill="currentColor" />
-                    <rect x="12" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="10" y="1" width="2" height="2" fill="currentColor" />
-                    <rect x="2" y="11" width="2" height="2" fill="currentColor" />
-                    <rect x="4" y="13" width="2" height="2" fill="currentColor" />
-                  </svg>
-                </button>
-                <button class="music-hdr-btn music-close-btn" id="musicCloseBtn" title="Close Player"
-                  aria-label="Close">
-                  <svg viewBox="0 0 16 16" width="12" height="12" shape-rendering="crispEdges">
-                    <rect x="3" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="11" y="3" width="2" height="2" fill="currentColor" />
-                    <rect x="5" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="9" y="5" width="2" height="2" fill="currentColor" />
-                    <rect x="7" y="7" width="2" height="2" fill="currentColor" />
-                    <rect x="5" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="9" y="9" width="2" height="2" fill="currentColor" />
-                    <rect x="3" y="11" width="2" height="2" fill="currentColor" />
-                    <rect x="11" y="11" width="2" height="2" fill="currentColor" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Full Clean Album Cover Art matching screenshot -->
-            <div class="cover-art-section">
-              <div class="cover-art-container">
-                <img src="music/covers/7am.png" alt="Song Album Cover" class="cover-art-img" id="songCoverArt">
-              </div>
-            </div>
-
-            <!-- Track Title & Artist -->
-            <div class="track-meta-section">
-              <h4 class="now-playing-title" id="nowPlayingTitle">7AM (Slowed + Reverb)</h4>
-              <p class="now-playing-artist" id="nowPlayingArtist">Unknown</p>
-              <button class="open-music-tab-btn" id="musicOpenTabBtn" title="Swipe to Playlist">Open Music Tab
-                →</button>
-            </div>
-
-            <!-- Time & Progress Bar -->
-            <div class="music-progress-section">
-              <div class="progress-track" id="musicProgressTrack">
-                <div class="progress-fill" id="musicProgressFill"></div>
-              </div>
-              <div class="time-row">
-                <span class="time-label" id="musicCurrentTime">0:00</span>
-                <span class="time-label" id="musicTotalDuration">0:00</span>
-              </div>
-            </div>
-
-            <!-- Pixel Playback Controls Row -->
-            <div class="music-controls">
-              <button class="music-ctrl-btn ctrl-prev" id="musicPrevBtn" title="Previous Track"
-                aria-label="Previous Track">
-                <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-                  <!-- Pixel Bar -->
-                  <rect x="2" y="3" width="2" height="10" fill="currentColor" />
-                  <!-- Pixel Left Arrow 1 -->
-                  <rect x="8" y="7" width="2" height="2" fill="currentColor" />
-                  <rect x="10" y="5" width="2" height="6" fill="currentColor" />
-                  <rect x="12" y="3" width="2" height="10" fill="currentColor" />
-                  <!-- Pixel Left Arrow 2 -->
-                  <rect x="4" y="7" width="2" height="2" fill="currentColor" />
-                  <rect x="6" y="5" width="2" height="6" fill="currentColor" />
-                </svg>
-              </button>
-
-              <button class="music-ctrl-btn ctrl-play" id="musicPlayBtn" title="Play / Pause" aria-label="Play Track">
-                <!-- Pixel Play Arrow -->
-                <svg class="play-icon" id="musicPlayIcon" viewBox="0 0 16 16" width="22" height="22"
-                  shape-rendering="crispEdges">
-                  <rect x="4" y="2" width="2" height="12" fill="currentColor" />
-                  <rect x="6" y="4" width="2" height="8" fill="currentColor" />
-                  <rect x="8" y="6" width="2" height="4" fill="currentColor" />
-                  <rect x="10" y="7" width="2" height="2" fill="currentColor" />
-                </svg>
-                <!-- Pixel Pause Bars -->
-                <svg class="pause-icon" id="musicPauseIcon" viewBox="0 0 16 16" width="22" height="22"
-                  shape-rendering="crispEdges" style="display:none;">
-                  <rect x="4" y="3" width="3" height="10" fill="currentColor" />
-                  <rect x="9" y="3" width="3" height="10" fill="currentColor" />
-                </svg>
-              </button>
-
-              <button class="music-ctrl-btn ctrl-next" id="musicNextBtn" title="Next Track" aria-label="Next Track">
-                <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-                  <!-- Pixel Right Arrow 1 -->
-                  <rect x="2" y="3" width="2" height="10" fill="currentColor" />
-                  <rect x="4" y="5" width="2" height="6" fill="currentColor" />
-                  <rect x="6" y="7" width="2" height="2" fill="currentColor" />
-                  <!-- Pixel Right Arrow 2 -->
-                  <rect x="6" y="3" width="2" height="10" fill="currentColor" />
-                  <rect x="8" y="5" width="2" height="6" fill="currentColor" />
-                  <rect x="10" y="7" width="2" height="2" fill="currentColor" />
-                  <!-- Pixel Bar -->
-                  <rect x="12" y="3" width="2" height="10" fill="currentColor" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Pixel Volume Meter Section -->
-            <div class="music-volume-section">
-              <button class="volume-btn" id="musicMuteBtn" title="Toggle Mute" aria-label="Mute">
-                <svg id="musicVolIcon" class="pixel-vol-icon" viewBox="0 0 16 16" width="15" height="15"
-                  shape-rendering="crispEdges">
-                  <!-- Pixel Speaker -->
-                  <rect x="2" y="6" width="3" height="4" fill="currentColor" />
-                  <rect x="5" y="4" width="2" height="8" fill="currentColor" />
-                  <rect x="7" y="2" width="2" height="12" fill="currentColor" />
-                  <!-- Sound Waves -->
-                  <rect x="11" y="5" width="1" height="6" fill="currentColor" />
-                  <rect x="13" y="3" width="1" height="10" fill="currentColor" />
-                </svg>
-              </button>
-
-              <!-- 8-Bit Pixel Segmented Volume Bar Meter -->
-              <div class="pixel-vol-track" id="pixelVolTrack" role="slider" aria-label="Volume" tabindex="0">
-                <div class="pixel-vol-meter" id="pixelVolMeter">
-                  <span class="p-bar active" data-val="0.1"></span>
-                  <span class="p-bar active" data-val="0.2"></span>
-                  <span class="p-bar active" data-val="0.3"></span>
-                  <span class="p-bar active" data-val="0.4"></span>
-                  <span class="p-bar active" data-val="0.5"></span>
-                  <span class="p-bar active" data-val="0.6"></span>
-                  <span class="p-bar active" data-val="0.7"></span>
-                  <span class="p-bar active" data-val="0.8"></span>
-                  <span class="p-bar" data-val="0.9"></span>
-                  <span class="p-bar" data-val="1.0"></span>
-                </div>
-              </div>
-
-              <span class="vol-label" id="musicVolLabel">80%</span>
-            </div>
-          </div>
-
-          <!-- View 2: Playlist / Music Tab View (Swiped in from right when clicking Open Music Tab) -->
-          <div class="music-view music-view-playlist" id="musicViewPlaylist">
-            <div class="music-drawer-header">
-              <button class="back-to-player-btn" id="musicBackToPlayerBtn" title="Back to Player"
-                aria-label="Back to Player">
-                ← Back to Player
-              </button>
-              <span class="playlist-header-badge">7 TRACKS</span>
-            </div>
-
-            <div class="playlist-section-card">
-              <div class="playlist-items" id="playlistItems" role="list">
-                <!-- Injected via JavaScript -->
-              </div>
-            </div>
-          </div>
-
-        </div>
+        <button class="icon-btn" type="button" id="musicCloseBtn" aria-label="Close player"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
+
+      <canvas class="music-viz" id="musicViz" width="288" height="40" aria-hidden="true"></canvas>
+
+      <div class="music-seek">
+        <input type="range" class="range" id="musicSeek" min="0" max="1000" value="0" aria-label="Seek">
+        <span id="musicCurrentTime">0:00</span>
+        <span id="musicTotalDuration">0:00</span>
+      </div>
+
+      <div class="music-controls">
+        <button class="icon-btn" type="button" id="musicShuffleBtn" aria-label="Shuffle" aria-pressed="false" title="Shuffle"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+        <button class="icon-btn" type="button" id="musicPrevBtn" aria-label="Previous track" title="Previous"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button class="btn btn-primary music-play" type="button" data-play aria-label="Play"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-play"/></svg><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button class="icon-btn" type="button" id="musicNextBtn" aria-label="Next track" title="Next"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="icon-btn" type="button" id="musicLoopBtn" aria-label="Repeat track" aria-pressed="false" title="Repeat track"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-loop"/></svg></button>
+      </div>
+
+      <div class="music-volume">
+        <button class="icon-btn" type="button" id="musicMuteBtn" aria-label="Mute music" aria-pressed="false" title="Mute"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-sound"/></svg><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-mute"/></svg></button>
+        <input type="range" class="range range-steps" id="musicVolume" min="0" max="100" step="5" value="80" aria-label="Volume">
+      </div>
+
+      <ol class="playlist" id="playlistItems" aria-label="Playlist"></ol>
+    </div>
+
+    <div class="music-dock px">
+      <button class="music-open" type="button" id="musicToggle" aria-expanded="false" aria-controls="musicPanel" aria-label="Open music player" title="Music player (M)">
+        <img src="music/covers/7am.jpg" alt="" id="musicDockCover" width="40" height="40">
+        <span class="music-dock-title" id="musicDockTitle"></span>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="icon-btn music-dock-play" type="button" data-play aria-label="Play"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-play"/></svg><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
   </aside>
 
   <!-- Audio Element -->
   <audio id="mainAudioPlayer" preload="metadata"></audio>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=3.0"></script>
 </body>
 
 </html>
