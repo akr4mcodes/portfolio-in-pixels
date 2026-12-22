@@ -360,8 +360,7 @@ soundToggle.addEventListener('click', () => {
   sfx.click();
 });
 
-// --- Modals Controller (Gallery, Contact & Samurai game) ---
-const galleryModal = document.getElementById('galleryModal');
+// --- Modals Controller (Contact & Samurai game) ---
 const contactModal = document.getElementById('contactModal');
 const gameModal = document.getElementById('gameModal');
 const navLinks = [...document.querySelectorAll('.nav-link')];
@@ -373,8 +372,7 @@ function openModal(modal) {
   modal.classList.add('open');
   sfx.open();
   document.body.style.overflow = 'hidden';
-  modal.querySelector('.modal-close-btn, .gallery-back-btn')?.focus({ preventScroll: true });
-  if (modal === galleryModal) startGalleryVideos();
+  modal.querySelector('.modal-close-btn')?.focus({ preventScroll: true });
   if (modal === gameModal) samuraiGame.open();
 }
 
@@ -384,17 +382,15 @@ function closeModal(modal) {
   sfx.close();
   document.body.style.overflow = '';
   if (modal === gameModal) samuraiGame.pause();
-  if (modal === galleryModal) stopGalleryVideos();
   modalOpener?.focus({ preventScroll: true });
 }
 
 function closeAllModals() {
-  [galleryModal, contactModal, gameModal].forEach(closeModal);
+  [contactModal, gameModal].forEach(closeModal);
 }
 
 // Openers
 [
-  ['navGalleryBtn', galleryModal],
   ['navContactBtn', contactModal],
   ['heroContactBtn', contactModal],
   ['navGameBtn', gameModal]
@@ -413,7 +409,6 @@ document.getElementById('navHomeBtn').addEventListener('click', (e) => {
 
 // Close buttons and backdrops
 [
-  ['closeGalleryBtn', galleryModal],
   ['closeContactBtn', contactModal],
   ['closeGameBtn', gameModal],
   ['contactBackdrop', contactModal],
@@ -425,7 +420,7 @@ document.getElementById('navHomeBtn').addEventListener('click', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeAllModals();
   // Keep Tab inside the open dialog
-  const modal = document.querySelector('.retro-modal.open, .gallery-fullscreen-page.open');
+  const modal = document.querySelector('.retro-modal.open');
   if (e.key !== 'Tab' || !modal) return;
   const stops = [...modal.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null && el.tabIndex >= 0);
   const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
@@ -441,17 +436,6 @@ new IntersectionObserver(([entry]) => {
   navLinks.forEach((l) => l.classList.remove('active'));
   document.getElementById(entry.isIntersecting ? 'navProjectsBtn' : 'navHomeBtn').classList.add('active');
 }, { rootMargin: '-45% 0px -45% 0px' }).observe(projectsSection);
-
-function startGalleryVideos() {
-  document.querySelectorAll('.pin-video').forEach((v) => {
-    v.muted = true;
-    v.play().catch(() => {});
-  });
-}
-
-function stopGalleryVideos() {
-  document.querySelectorAll('.pin-video').forEach((v) => v.pause());
-}
 
 // --- Copy to Clipboard Buttons ---
 document.querySelectorAll('.copy-btn').forEach((btn) => {
@@ -628,7 +612,7 @@ class MusicPlayer {
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape' && this.isOpen) this.setOpen(false);
-      if (document.querySelector('.retro-modal.open, .gallery-fullscreen-page.open')) return;
+      if (document.querySelector('.retro-modal.open')) return;
       if (e.key.toLowerCase() === 'm') this.setOpen(!this.isOpen);
       if (e.key === ' ' && this.isOpen && !e.target.closest('button, a, input')) {
         e.preventDefault();

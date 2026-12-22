@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![Built With](https://img.shields.io/badge/Vanilla-HTML5%20%7C%20CSS3%20%7C%20JavaScript-orange?style=for-the-badge&logo=javascript&logoColor=white)](https://developer.mozilla.org/)
 
-> A nostalgic, interactive **8-bit retro developer portfolio and arcade hub** crafted with pure vanilla web technologies, featuring Web Audio API chiptunes, a slide-out lo-fi cassette music player, a three-level pixel samurai game, CRT scanlines, and a Pinterest-style masonry gallery.
+> A nostalgic, interactive **8-bit retro developer portfolio and arcade hub** crafted with pure vanilla web technologies, featuring Web Audio API chiptunes, a slide-out lo-fi cassette music player, a three-level pixel samurai game, and CRT scanlines.
 
 ---
 
@@ -61,17 +61,17 @@
 * A fall restarts only the current level; the best score is saved in `localStorage`.
 * All sprites are pixel maps in [`samurai.js`](samurai.js). Levels are the `SAMURAI_LEVELS` list in the same file.
 
-### 🖼️ 5. Full-Screen Pinterest Masonry Gallery ("Pics of Me")
-* Immersive photo and video showcase celebrating life, university, and surroundings in Annaba, Algeria.
-* Smooth masonry grid with a video card that plays only while the gallery is open.
-
-### 💻 6. Retro Terminal Mini-Widget & Tech Badges
+### 💻 5. Retro Terminal Mini-Widget & Tech Badges
 * Interactive terminal mini-widget that types out a new command on each click.
 * Interactive tech badges for **Python**, **JavaScript**, **React**, **Node.js**, **PHP**, **MySQL**, **C**, and **C++** with custom retro notification toasts.
 
-### 🌗 7. Five Themes
+### 🌗 6. Five Themes
 * **Ink**, **Paper**, **Handheld** (old LCD greens), **Annaba Night** (sea and streetlamp) and **Plum** (from the avatar).
 * Saves theme preference to `localStorage` for returning visits.
+
+### 📊 7. GitHub Contribution Table
+* Every day of 2026 in the theme's own colours, with totals, longest streak and best day. Hover or tap a day to read it.
+* Data is a snapshot: to update it, edit `days` and `updated` in [`contributions.js`](contributions.js).
 
 ### 📋 8. Fast Contact Modal
 * One-click copy-to-clipboard for email (`contactakramdev23@gmail.com`) and Instagram (`@akr4mx`).
@@ -121,7 +121,7 @@ The projects section features direct links to selected works:
          │                              │                              │
          ├─ Top Navigation              ├─ 8-bit Borders & Shadows     ├─ Web Audio API (SFX)
          ├─ Profile & Bio Cards         ├─ CRT Scanline Filter         ├─ MusicPlayer
-         ├─ Service Grid                ├─ CSS Grid & Masonry          ├─ Canvas Samurai Game
+         ├─ Service Grid                ├─ CSS Grid & Flexbox          ├─ Canvas Samurai Game
          └─ Interactive Modals          └─ Five Token Themes           └─ Theme & LocalStorage
 ```
 
@@ -142,11 +142,11 @@ portfolio-in-pixels/
 │   ├── certificates/            # AI & engineering verified credentials
 │   ├── determination.ttf        # Undertale-style pixel font
 │   └── readme.txt
-├── icons and images/            # Pixel stickers, avatars, and gallery photography
+├── icons and images/            # Avatar, cursors, and personal photos
 │   ├── 8-Bit Github Sticker.jpg
 │   ├── avatar.jpg
 │   ├── cursor-min.png           # Custom retro cursors
-│   └── ...                      # Masonry gallery photos & assets
+│   └── ...                      # Personal photos (not shown on the site)
 ├── music/                       # Lo-fi & retro music tracks
 │   ├── covers/                  # Pixel album covers (7am, mood, isvvc, etc.)
 │   └── *.mp3                    # 7 audio tracks

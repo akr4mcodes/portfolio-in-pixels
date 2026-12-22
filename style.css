@@ -3,7 +3,7 @@
 
    1. Tokens and themes     5. Hero
    2. Base                  6. Sections (projects, about, services, credentials)
-   3. Shared pieces         7. Modals, game, gallery
+   3. Shared pieces         7. Modals, game
    4. Navigation            8. Music player
 
    Rules: every colour comes from a theme token, every box uses the notched
@@ -176,7 +176,6 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 a,
 button,
 input[type='range'],
-.pinterest-card,
 .track { cursor: var(--cursor-pointer); }
 
 :focus-visible {
@@ -190,7 +189,6 @@ input[type='range'],
 
 /* Pixel art keeps hard edges; photos scale smoothly */
 .avatar-img,
-.pin-avatar,
 #gameCanvas,
 .music-viz { image-rendering: pixelated; }
 
@@ -459,6 +457,35 @@ input[type='range'],
 .prose { display: grid; gap: var(--s4); max-width: 38em; color: var(--text-2); }
 .prose p:first-child { font-size: 1.3125rem; line-height: 1.5; color: var(--text); }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* GitHub contributions: five steps from the panel colour to the accent */
+.contrib { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); margin: 0 var(--px); padding: var(--s5); }
+.contrib-stats { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); color: var(--text-2); }
+.contrib-stats strong { margin-right: 2px; font: 400 1.75rem / 1 var(--font-display); color: var(--text); }
+.contrib-scroll { overflow-x: auto; padding-bottom: var(--s1); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.contrib-table { width: 100%; min-width: 860px; table-layout: fixed; border-spacing: 3px; }
+.contrib-table th { padding: 0; font: 400 1rem / 1 var(--font-display); text-align: left; color: var(--text-3); white-space: nowrap; }
+.contrib-table thead td { width: 34px; }
+.contrib-table thead th { padding-bottom: var(--s1); }
+.contrib-table .quiet { font-size: 0; }
+.contrib-table tbody th { height: 0; }
+.contrib-table td { padding: 0; }
+.contrib i { --mix: 0%; display: block; aspect-ratio: 1; background: color-mix(in srgb, var(--accent) var(--mix), var(--surface-2)); }
+.contrib .level-1 { --mix: 34%; }
+.contrib .level-2 { --mix: 56%; }
+.contrib .level-3 { --mix: 78%; }
+.contrib .level-4 { --mix: 100%; }
+.contrib .later { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.contrib-table i { position: relative; transition: opacity 0.2s steps(3), scale 0.2s steps(3); transition-delay: calc(var(--w) * 14ms); }
+.contrib-table.waiting i { opacity: 0; scale: 0.3; }
+.contrib-table td:hover i { outline: 2px solid var(--text); }
+.contrib-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s5); font-size: var(--t-small); color: var(--text-2); }
+#contribReadout { flex: 1 1 260px; }
+.contrib-key { display: flex; align-items: center; gap: 3px; }
+.contrib-key i { width: 13px; }
+.contrib-key i:first-of-type { margin-left: var(--s1); }
+.contrib-key i:last-of-type { margin-right: var(--s1); }
+
 .service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; background: var(--line); margin: 0 var(--px); }
 .service { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s5); background: var(--surface); }
 .service:hover { background: var(--surface-2); }
@@ -485,7 +512,7 @@ input[type='range'],
 .reveal { opacity: 0; translate: 0 20px; }
 .reveal.in { opacity: 1; translate: 0 0; transition: opacity 0.35s steps(5), translate 0.35s steps(5); transition-delay: calc(var(--i, 0) * 70ms); }
 
-/* --- 7. Modals, game, gallery ------------------------------------------- */
+/* --- 7. Modals, game ---------------------------------------------------- */
 .retro-modal { position: fixed; inset: 0; z-index: 10000; display: none; place-items: center; padding: var(--s4); }
 .retro-modal.open { display: grid; }
 .modal-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.72); }
@@ -575,27 +602,6 @@ input[type='range'],
   .game-pad { position: absolute; z-index: 2; inset: auto 12px 12px; grid-template-columns: 72px 72px 1fr 72px 72px 72px; pointer-events: none; }
   .game-pad span { height: 60px; color: #fff; background: rgb(10 6 14 / 0.5); pointer-events: auto; }
 }
-
-.gallery-fullscreen-page { position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column; background: var(--bg); }
-.gallery-fullscreen-page.open { display: flex; animation: pop 0.2s steps(5); }
-.gallery-page-nav { display: flex; align-items: center; gap: var(--s5); padding: var(--s3) var(--s5); background: var(--surface); border-bottom: 3px solid var(--line); }
-.gallery-back-btn { display: flex; align-items: center; gap: var(--s2); min-height: 40px; padding: 0 var(--s3); font: 500 1.0625rem / 1 var(--font-display); background: var(--surface-2); white-space: nowrap; }
-.gallery-back-btn:hover { background: var(--accent); color: var(--on-accent); }
-.gallery-title-wrapper { display: flex; align-items: center; gap: var(--s3); }
-.gallery-title-wrapper .icon { color: var(--accent-text); }
-.gallery-heading { font-size: 1.375rem; }
-.gallery-nav-right { display: none; }
-.gallery-scroll-area { flex: 1; overflow-y: auto; padding: var(--s5); }
-.pinterest-masonry-grid { columns: 4 220px; column-gap: var(--s4); max-width: 1320px; margin: 0 auto; }
-
-.pinterest-card { break-inside: avoid; margin-bottom: var(--s4); background: var(--surface); border: 3px solid var(--line); }
-.pinterest-card:hover { border-color: var(--accent); }
-.pin-image-wrapper { position: relative; overflow: hidden; }
-.pin-img { width: 100%; height: auto; max-height: 420px; object-fit: cover; }
-.video-badge { position: absolute; right: var(--s2); bottom: var(--s2); padding: 2px var(--s2); font: 500 0.9375rem / 1.3 var(--font-display); color: #fff; background: rgb(0 0 0 / 0.75); }
-.pin-meta { padding: var(--s2) var(--s3); }
-.pin-author { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-small); color: var(--text-2); }
-.pin-avatar { width: 20px; height: 20px; }
 
 /* --- 8. Music player ----------------------------------------------------- */
 .music { position: fixed; z-index: 1000; right: 0; top: 50%; }
@@ -726,17 +732,11 @@ input[type='range'],
   html { scroll-padding-top: 24px; }
   .top-nav { position: relative; top: 0; flex-direction: column-reverse; align-items: stretch; gap: var(--s1); }
   .nav-actions { justify-content: flex-end; }
-  .nav-links { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+  .nav-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
   .nav-link { flex-direction: column; justify-content: center; gap: 6px; min-height: 56px; padding: 0; font-size: 0.9375rem; }
   .project-grid, .cred-list, .service-grid { grid-template-columns: minmax(0, 1fr); }
   .section { padding: var(--s6) 0; }
-  .project, .cred, .service { padding: 20px; }
-  .gallery-page-nav { padding: var(--s2) var(--s3); gap: var(--s3); }
-  .gallery-heading { font-size: 1.0625rem; }
-  .gallery-title-wrapper .icon { display: none; }
-  .gallery-scroll-area { padding: var(--s3); }
-  .pinterest-masonry-grid { columns: 2; column-gap: var(--s3); }
-  .pinterest-card { margin-bottom: var(--s3); }
+  .project, .cred, .service, .contrib { padding: 20px; }
 }
 
 @media (max-width: 480px) {
