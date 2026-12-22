@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![Built With](https://img.shields.io/badge/Vanilla-HTML5%20%7C%20CSS3%20%7C%20JavaScript-orange?style=for-the-badge&logo=javascript&logoColor=white)](https://developer.mozilla.org/)
 
-> A nostalgic, interactive **8-bit retro developer portfolio and arcade hub** crafted with pure vanilla web technologies, featuring Web Audio API chiptunes, a slide-out lo-fi cassette music player, playable canvas Snake arcade, CRT scanlines, and a Pinterest-style masonry gallery.
+> A nostalgic, interactive **8-bit retro developer portfolio and arcade hub** crafted with pure vanilla web technologies, featuring Web Audio API chiptunes, a slide-out lo-fi cassette music player, a three-level pixel samurai game, CRT scanlines, and a Pinterest-style masonry gallery.
 
 ---
 
@@ -53,11 +53,13 @@
 * **Segmented Volume Meter:** With mute; the last track and volume are remembered.
 * **Playlist:** Always visible under the controls.
 
-### 🐍 4. In-Browser 8-Bit Snake Arcade Game
-* Fully playable canvas-based retro game rendered inside a custom modal.
-* **Controls:** Keyboard navigation (Arrow keys & `WASD`) + fluid **Mobile Touch Swiping** (Up, Down, Left, Right).
-* **High Score Tracking:** Persistent high score saved in `localStorage`.
-* Integrated retro sound effects for food eating and game over.
+### ⚔️ 4. Samurai vs Devils
+* Side-scrolling canvas action game in three levels: **Bamboo Road**, **Burning Village** and **Demon Castle**, ending with the Oni King.
+* **Devils:** leaping imps, winged fire-spitters, club-swinging brutes, and a boss with four attacks who gets angrier at half health. A "!" warns before every attack.
+* **Moves:** run, jump, two-way katana slash (also sends fireballs back) and a dash that passes through attacks.
+* **Controls:** arrows or `WASD`, `X`/`J` slash, `C`/`K` dash, `P` pause; on-screen buttons on phones.
+* A fall restarts only the current level; the best score is saved in `localStorage`.
+* All sprites are pixel maps in [`samurai.js`](samurai.js). Levels are the `SAMURAI_LEVELS` list in the same file.
 
 ### 🖼️ 5. Full-Screen Pinterest Masonry Gallery ("Pics of Me")
 * Immersive photo and video showcase celebrating life, university, and surroundings in Annaba, Algeria.
@@ -119,7 +121,7 @@ The projects section features direct links to selected works:
          │                              │                              │
          ├─ Top Navigation              ├─ 8-bit Borders & Shadows     ├─ Web Audio API (SFX)
          ├─ Profile & Bio Cards         ├─ CRT Scanline Filter         ├─ MusicPlayer
-         ├─ Service Grid                ├─ CSS Grid & Masonry          ├─ Canvas Snake Engine
+         ├─ Service Grid                ├─ CSS Grid & Masonry          ├─ Canvas Samurai Game
          └─ Interactive Modals          └─ Five Token Themes           └─ Theme & LocalStorage
 ```
 
@@ -151,7 +153,8 @@ portfolio-in-pixels/
 ├── cracking dino game.MP4       # Showcase media
 ├── index.html                   # Core semantic markup & structure
 ├── style.css                    # Complete retro design system & CRT effects
-├── script.js                    # Web Audio, music player, snake game, modals
+├── script.js                    # Web Audio, themes, music player, modals
+├── samurai.js                   # Samurai vs Devils game
 ├── package.json                 # Static site deployment manifest
 └── README.md                    # Project documentation
 ```
